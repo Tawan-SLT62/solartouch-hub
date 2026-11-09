@@ -15,6 +15,7 @@ app = (root / "app.js").read_text(encoding="utf-8")
 logo_js = (root / "logo-data.js").read_text(encoding="utf-8")
 proposal_js = (root / "proposal.js").read_text(encoding="utf-8")
 proposal_assets = (root / "proposal-assets.js").read_text(encoding="utf-8")
+proposal_portfolio = (root / "proposal-portfolio.js").read_text(encoding="utf-8")
 logo_uri = logo_js.split('"')[1]
 shell = shell.replace('src="logo.png"', f'src="{logo_uri}"')
 for name, src in (("app.js", app), ("proposal.js", proposal_js)):
@@ -39,6 +40,9 @@ page = f"""<title>SOLARTOUCH Project Hub</title>
 </script>
 <script>
 {proposal_assets}
+</script>
+<script>
+{proposal_portfolio}
 </script>
 <script>
 {app}

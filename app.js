@@ -945,7 +945,7 @@ async function proposalPptx(j,btn){const D=ST_PROPOSAL.calc(ppIn(j));if(!D.ok){t
     const WHEN={deal:'เมื่ออนุมัติ',install:'เมื่อติดตั้งแล้วเสร็จ',done:'เมื่อ COD'};
     const meta={customer:j.name,addr:[j.addr,j.prov].filter(Boolean).join(' '),date:new Date().toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'}),
       terms:appCfg().installments.filter(x=>+x.pct>0).map(x=>({pct:+x.pct,label:x.label,when:WHEN[x.stage]||('เมื่อ'+((STAGES[SIDX[x.stage]]||{}).s||''))})),proposer:{name:pmName(j)||nm(S.me)}};
-    const buf=await ST_PROPOSAL.makePptx(window.PptxGenJS,window.JSZip,D,meta,{icons:window.ST_PROPOSAL_ICONS,logo:String(window.SOLARTOUCH_LOGO||'').replace(/^data:/,'')});
+    const buf=await ST_PROPOSAL.makePptx(window.PptxGenJS,window.JSZip,D,meta,{icons:window.ST_PROPOSAL_ICONS,portfolio:window.ST_PROPOSAL_PORTFOLIO||[],logo:String(window.SOLARTOUCH_LOGO||'').replace(/^data:/,'')});
     await saveFile(`Proposal-${j.code}.pptx`,buf,'application/vnd.openxmlformats-officedocument.presentationml.presentation');
     saveJob(j.id,{},`สร้าง Proposal (.pptx) ${D.opts.map(o=>`${o.name} ${fk2(o.kwp)} kWp`).join(' / ')}`);
   }catch(e){console.error(e);toast('สร้าง Proposal ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')}

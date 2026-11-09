@@ -282,11 +282,41 @@
     const PANS = []; OPTS.forEach(o => { if (!PANS.find(x => x.pan === o.pan)) PANS.push(o); });
     const customer = meta.customer || 'ลูกค้า';
     const pres = new PptxGenJS();
-    pres.layout = 'LAYOUT_16x9';
+    // สไลด์ 13.33 × 7.5 นิ้ว: ตำแหน่งที่เขียนไว้ในหน่วยของสไลด์ 10 × 5.625 จะขยาย 4/3 เท่า
+    // และตัวอักษรทุกจุดอย่างน้อย 16 pt (ขยายตามสัดส่วนแล้วไม่ต่ำกว่า MINF)
+    pres.layout = 'LAYOUT_WIDE';
+    const K = 4 / 3, MINF = 16;
+    const fsz = v => Math.max(MINF, Math.round(v * K * 2) / 2);
+    const fontOnly = o => { if (!o || typeof o !== 'object') return o; const r = Object.assign({}, o); Object.keys(r).forEach(k => { if (/fontsize$/i.test(k) && typeof r[k] === 'number') r[k] = fsz(r[k]); }); return r; };
+    const sc = o => { if (!o || typeof o !== 'object') return o; const r = fontOnly(o);
+      ['x', 'y', 'w', 'h', 'rectRadius'].forEach(k => { if (typeof r[k] === 'number') r[k] *= K; });
+      ['colW', 'rowH'].forEach(k => { if (typeof r[k] === 'number') r[k] *= K; else if (Array.isArray(r[k])) r[k] = r[k].map(v => v * K); });
+      if (Array.isArray(r.margin) && r.margin.length === 4 && r.margin.every(v => v < 3)) r.margin = r.margin.map(v => v * K);
+      if (!('fontSize' in r) && ('text' in o || r.placeholder)) r.fontSize = fsz(13.5);
+      return r; };
+    const runs = t => (Array.isArray(t) ? t.map(x => (x && typeof x === 'object' ? Object.assign({}, x, { options: fontOnly(x.options || {}) }) : x)) : t);
+    const cells = rows => rows.map(row => row.map(c => (c && typeof c === 'object' ? Object.assign({}, c, { text: runs(c.text), options: fontOnly(c.options || {}) }) : c)));
+    const wrapSlide = s => {
+      const at = s.addText.bind(s), sh = s.addShape.bind(s), im = s.addImage.bind(s), ch = s.addChart.bind(s), tb = s.addTable.bind(s);
+      s.addText = (t, o) => at(runs(t), Object.assign({ fontSize: fsz(13.5) }, sc(o)));
+      s.addShape = (t, o) => sh(t, sc(o)); s.addImage = o => im(sc(o));
+      s.addChart = (t, d, o) => (Array.isArray(t) ? ch(t, sc(d)) : ch(t, d, sc(o)));
+      s.addTable = (rows, o) => tb(cells(rows), sc(o));
+      return s; };
+    const addSlide0 = pres.addSlide.bind(pres); pres.addSlide = o => wrapSlide(addSlide0(o));
+    const master0 = pres.defineSlideMaster.bind(pres);
+    pres.defineSlideMaster = m => master0(Object.assign({}, m, {
+      margin: Array.isArray(m.margin) ? m.margin.map(v => v * K) : m.margin,
+      slideNumber: m.slideNumber ? sc(m.slideNumber) : m.slideNumber,
+      objects: (m.objects || []).map(ob => { const k = Object.keys(ob)[0], v = ob[k];
+        if (k === 'text') return { text: { text: v.text, options: sc(v.options) } };
+        if (k === 'placeholder') return { placeholder: { options: sc(v.options), text: v.text } };
+        return { [k]: sc(v) }; })
+    }));
     pres.title = 'Solar Proposal – ' + customer;
     pres.author = 'SOLAR TOUCH';
     pres.company = 'Solar Touch Company Limited';
-    pres.theme = { headFontFace: 'Arial', bodyFontFace: 'Arial' };
+    pres.theme = { headFontFace: 'TH Sarabun New', bodyFontFace: 'TH Sarabun New' };
     const C = pres.SchemeColor;
     const co = D.P.company;
 
@@ -340,7 +370,7 @@
       s.addImage({ data, x: x + d * 0.22, y: y + d * 0.22, w: d * 0.56, h: d * 0.56, objectName: name + ' icon' });
     };
     const OCOL = [HEX.orange, HEX.blue, HEX.green, 'B07A00', HEX.navy, HEX.red];
-    const chartText = { catAxisLabelColor: HEX.grey, valAxisLabelColor: HEX.grey, catAxisLabelFontSize: 9, valAxisLabelFontSize: 9, catAxisLabelFontFace: '+mn-lt', valAxisLabelFontFace: '+mn-lt', valGridLine: { color: 'E6EBF4', size: 0.75 }, catGridLine: { style: 'none' }, showLegend: true, legendPos: 'b', legendFontSize: 10, legendFontFace: '+mn-lt', legendColor: HEX.ink2 };
+    const chartText = { catAxisLabelColor: HEX.grey, valAxisLabelColor: HEX.grey, catAxisLabelFontSize: 9, valAxisLabelFontSize: 9, catAxisLabelFontFace: '+mn-lt', valAxisLabelFontFace: '+mn-lt', valGridLine: { color: 'E6EBF4', size: 0.75 }, catGridLine: { style: 'none' }, showLegend: true, legendPos: 'b', legendFontSize: 10, legendFontFace: '+mn-lt', legendColor: HEX.ink2, dataLabelFontSize: 12 };
     const ct = o => Object.assign({}, chartText, { valGridLine: { color: 'E6EBF4', size: 0.75 }, catGridLine: { style: 'none' } }, o);
 
     // ---------- cover ----------
@@ -353,13 +383,17 @@
         ...(meta.addr ? [{ text: meta.addr, options: { breakLine: true } }] : []),
         { text: 'ข้อเสนอระบบผลิตไฟฟ้าพลังงานแสงอาทิตย์  ·  ' + meta.date }
       ], { placeholder: 'body' });
-      const lh = OPTS.length > 3 ? 0.3 : 0.42;
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 7.05, y: 1.85, w: 2.45, h: 1.0 + lh * (OPTS.length + 1), rectRadius: 0.1, fill: { color: C.accent1 }, line: { type: 'none' }, objectName: 'Options panel' });
-      s.addImage({ data: I.panelW, x: 7.3, y: 2.05, w: 0.5, h: 0.5, objectName: 'Panel icon' });
+      // แสดงทางเลือกตามขนาด (ไม่ซ้ำยี่ห้อ) และยี่ห้อที่เสนอ
+      const lines = SIZES.slice(0, 4).map(o => `${o.name} ${fk(o.kwp)} kWp`);
+      const brandLine = D.brands && D.brands.length > 1 ? `อินเวอร์เตอร์ ${D.brands.join(' / ')}` : '';
+      const n = lines.length + (brandLine ? 1 : 0), lh = 0.34;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 6.85, y: 1.75, w: 2.65, h: 0.95 + lh * (n + 1), rectRadius: 0.1, fill: { color: C.accent1 }, line: { type: 'none' }, objectName: 'Options panel' });
+      s.addImage({ data: I.panelW, x: 7.08, y: 1.92, w: 0.45, h: 0.45, objectName: 'Panel icon' });
       s.addText([
         { text: 'ทางเลือกในข้อเสนอนี้', options: { fontSize: 12, color: 'FFFFFF', breakLine: true, paraSpaceAfter: 4 } },
-        ...OPTS.map((o, k) => ({ text: `${o.name} ${fk(o.kwp)} kWp`, options: { fontSize: OPTS.length > 3 ? 11 : OPTS.length > 2 ? 14 : 16, bold: true, color: 'FFFFFF', breakLine: k < OPTS.length - 1 } }))
-      ], { x: 7.3, y: 2.65, w: 2.1, h: 0.2 + lh * (OPTS.length + 1), valign: 'top', margin: 0, isTextBox: true, objectName: 'Options text' });
+        ...lines.map((t, k) => ({ text: t, options: { fontSize: 12, bold: true, color: 'FFFFFF', breakLine: k < lines.length - 1 || !!brandLine } })),
+        ...(brandLine ? [{ text: brandLine, options: { fontSize: 12, color: 'FFFFFF' } }] : [])
+      ], { x: 7.08, y: 2.45, w: 2.35, h: 0.15 + lh * (n + 1), valign: 'top', margin: 0, isTextBox: true, objectName: 'Options text' });
     }
 
     // ---------- current usage ----------
@@ -504,7 +538,7 @@
       card(s, 5.1, 1.05, 4.4, 1.55, HEX.blueSoft, 'Max capacity');
       s.addText([
         { text: 'พื้นที่หลังคาติดตั้งได้ประมาณ', options: { fontSize: 13, color: HEX.blue, breakLine: true } },
-        { text: D.maxKwp ? `${fk(D.maxKwp)} kWp` : '– kWp', options: { fontSize: 36, bold: true, color: HEX.blue, breakLine: true } },
+        { text: D.maxKwp ? `${fk(D.maxKwp)} kWp` : 'ยังไม่ระบุ', options: { fontSize: D.maxKwp ? 36 : 24, bold: true, color: HEX.blue, breakLine: true } },
         { text: 'ประเมินจากการสำรวจหน้างานและภาพถ่ายดาวเทียม', options: { fontSize: 10, color: C.accent5 } }
       ], { x: 5.3, y: 1.12, w: 4.05, h: 1.42, valign: 'middle', margin: 0, isTextBox: true, objectName: 'Max capacity text' });
       s.addText('ทางเลือกที่ติดตั้งได้', { x: 5.1, y: 2.85, w: 4.4, h: 0.35, fontSize: 14, bold: true, color: C.text2, margin: 0, isTextBox: true });
@@ -517,63 +551,65 @@
       s.addNotes('ใส่ภาพหลังคาจากดาวเทียมหรือแบบวางแผงในกรอบด้านซ้าย');
     }
 
+    // ตารางเปรียบเทียบและวิธีคิดคืนทุน: ไม่เกิน 3 Option ต่อหน้า เพื่อให้ตัวอักษรใหญ่พออ่าน
+    const CH = []; for (let k = 0; k < OPTS.length; k += 3) CH.push(OPTS.slice(k, k + 3));
+    const part = ci => (CH.length > 1 ? ` (${ci + 1}/${CH.length})` : '');
     // ---------- comparison ----------
-    {
+    CH.forEach((OP, ci) => {
       const s = pres.addSlide({ masterName: 'ST Content', sectionTitle: 'ข้อเสนอ' });
-      s.addText('เปรียบเทียบทางเลือก', { placeholder: 'title' });
-      const many = OPTS.length > 3;
-      const head = (t, sub, col) => ({ text: [{ text: t, options: { bold: true, breakLine: true } }, { text: sub, options: { fontSize: many ? 8 : 9 } }], options: { color: 'FFFFFF', fill: { color: col }, align: 'center', valign: 'middle' } });
-      const row = (label, f, bold) => [{ text: label, options: { bold: true, color: HEX.ink2 } }, ...OPTS.map(o => ({ text: f(o), options: { align: 'center', bold: !!bold, fill: { color: 'FFFFFF' } } }))];
-      s.addTable([
-        [{ text: '', options: { fill: { color: 'FFFFFF' } } }, ...OPTS.map(o => head(o.name, o.hyb ? `แบต ${fmt1(o.batt)} kWh` : 'ไม่มีแบตเตอรี่', o.hyb ? HEX.navy : HEX.orange))],
-        row('อินเวอร์เตอร์', o => `${o.brand} ${o.hyb ? 'Hybrid' : 'On-Grid'} ${o.inv} kW${many || D.sell ? '' : ` ${D.phase} เฟส`}`),
+      s.addText('เปรียบเทียบทางเลือก' + part(ci), { placeholder: 'title' });
+      const cw = 6.9 / OP.length;
+      const head = (t, sub, col) => ({ text: [{ text: t, options: { bold: true, breakLine: true } }, { text: sub, options: { fontSize: 9 } }], options: { color: 'FFFFFF', fill: { color: col }, align: 'center', valign: 'middle' } });
+      const row = (label, f, bold) => [{ text: label, options: { bold: true, color: HEX.ink2 } }, ...OP.map(o => ({ text: f(o), options: { align: 'center', bold: !!bold, fill: { color: 'FFFFFF' } } }))];
+      const rows = [
+        [{ text: '', options: { fill: { color: 'FFFFFF' } } }, ...OP.map(o => head(o.name, o.hyb ? `แบต ${fmt1(o.batt)} kWh` : 'ไม่มีแบตเตอรี่', o.hyb ? HEX.navy : HEX.orange))],
+        row('อินเวอร์เตอร์', o => `${o.brand} ${o.inv} kW${OP.length < 3 ? ` ${D.phase} เฟส` : ''}`),
         row(`แผงโซลาร์ ${D.W}W`, o => `${o.pan} แผง · ${fk(o.kwp)} kWp`),
         row('แบตเตอรี่', o => (o.hyb ? `${fmt1(o.batt)} kWh` : '–')),
         row('ผลิตไฟ/เดือน', o => `${fmt(o.prodMo)} หน่วย`),
-        row('ใช้ไฟได้ตอนไฟดับ', o => (o.hyb ? (many ? `Backup ~${fmt1(o.backupH)} ชม.*` : `เพิ่ม Backup ได้ ~${fmt1(o.backupH)} ชม.*`) : 'ไม่ได้')),
+        row('ใช้ไฟตอนไฟดับ', o => (o.hyb ? `เพิ่ม Backup ~${fmt1(o.backupH)} ชม.*` : 'ไม่ได้')),
         ...(D.sell ? [row('ประหยัดค่าไฟ/เดือน', o => `฿${fmt(o.saveBill)} (${o.pct}%)`),
-          row('ขายไฟคืน/เดือน', o => `฿${fmt(o.sellMo)} (${fmt(o.exportMo)} หน่วย)`),
+          row('ขายไฟคืน/เดือน', o => `฿${fmt(o.sellMo)}`),
           row('รวมประโยชน์/เดือน', o => `฿${fmt(o.save)}`, true)] : [row('ประหยัด/เดือน', o => `฿${fmt(o.save)} (${o.pct}%)`, true)]),
         row('ราคารวม VAT', o => `฿${fmt(o.cost)}`, true),
         row('คืนทุน', o => (o.payback ? `${fmt1(o.payback)} ปี` : 'เกิน 25 ปี'), true)
-      ], { x: 0.5, y: 1.0, w: 9.0, colW: [many ? 1.5 : 2.1, ...OPTS.map(() => (many ? 7.5 : 6.9) / OPTS.length)], fontSize: many ? 9.5 : D.sell ? 11 : 12, color: HEX.ink, border: { type: 'solid', pt: 0.5, color: 'D9E1EF' }, rowH: [0.5, ...Array(D.sell ? 10 : 8).fill(D.sell ? 0.29 : 0.34)], objectName: 'Options comparison table' });
+      ];
+      const rh = 0.29, hh = 0.55, tH = hh + (rows.length - 1) * rh;
+      s.addTable(rows, { x: 0.5, y: 1.0, w: 9.0, colW: [2.1, ...OP.map(() => cw)], fontSize: 12, color: HEX.ink, valign: 'middle', border: { type: 'solid', pt: 0.5, color: 'D9E1EF' }, rowH: [hh, ...Array(rows.length - 1).fill(rh)], objectName: 'Options comparison table' });
       s.addText(`* วงจรสำรอง ${fmt(D.backupW)} W (ตู้เย็น ไฟ Wi-Fi ปั๊มน้ำ) · ทุกระบบหยุดทำงานเมื่อไฟดับ ต้องทำระบบ Backup เพิ่ม (ยังไม่รวมในราคา)${D.sell ? ` · ขายไฟคืน ${D.sellRate} บาท/หน่วย` : ''}${D.toTou && !D.tou ? ` · คิดค่าไฟหลังติดตั้งด้วยมิเตอร์ TOU${D.meterCost ? ' รวมค่าเปลี่ยนมิเตอร์' : ''}` : ''}`,
-        { x: 0.5, y: D.sell ? 4.75 : 4.55, w: 9.0, h: 0.5, fontSize: 10, color: C.accent5, margin: 0, isTextBox: true });
+        { x: 0.5, y: Math.min(4.62, 1.0 + tH + 0.1), w: 9.0, h: 0.5, fontSize: 10, color: C.accent5, margin: 0, valign: 'top', isTextBox: true });
       s.addNotes('ตัวเลขคำนวณจากโปรแกรม SOLARTOUCH ราคาเป็นราคามาตรฐาน แก้ได้ก่อนส่งลูกค้า');
-    }
+    });
 
     // ---------- payback method ----------
-    {
+    CH.forEach((OP, ci) => {
       const s = pres.addSlide({ masterName: 'ST Content', sectionTitle: 'ข้อเสนอ' });
-      s.addText('วิธีคิดระยะเวลาคืนทุน', { placeholder: 'title' });
-      card(s, 0.5, 0.98, 9.0, 0.62, HEX.orangeSoft, 'Payback formula');
+      s.addText('วิธีคิดระยะเวลาคืนทุน' + part(ci), { placeholder: 'title' });
+      card(s, 0.5, 0.95, 9.0, 0.66, HEX.orangeSoft, 'Payback formula');
       s.addText([
         { text: 'คืนทุน  =  ', options: { bold: true, color: HEX.orange } },
         { text: 'ปีที่เงินประหยัดสะสมเกินราคาระบบรวม VAT', options: { bold: true, color: C.text1, breakLine: true } },
-        { text: `เริ่มจากประหยัดปีแรก (ต่อเดือน × 12) แล้วทุกปีถัดไป แผงเสื่อม ${fmt1(D.deg * 100)}%/ปี · ค่าไฟขึ้น ${fmt1(D.infl * 100)}%/ปี${D.omAfter ? ` · หลังปีที่ ${D.wYears} หักค่าดูแล ฿${fmt(D.omAfter)}/ปี` : ''}`, options: { fontSize: 10, color: C.accent5 } }
-      ], { x: 0.7, y: 0.98, w: 8.6, h: 0.62, fontSize: 14, valign: 'middle', margin: 0, isTextBox: true, objectName: 'Payback formula text' });
-      const many = OPTS.length > 3;
-      const head = o => ({ text: [{ text: o.name, options: { bold: true, breakLine: true } }, { text: `${fk(o.kwp)} kWp${o.hyb ? ` · แบต ${fmt1(o.batt)} kWh` : ''}`, options: { fontSize: many ? 8 : 9 } }], options: { color: 'FFFFFF', fill: { color: o.hyb ? HEX.navy : HEX.orange }, align: 'center', valign: 'middle' } });
-      const lab = (t, sub) => ({ text: [{ text: t, options: { bold: true, color: HEX.ink2 } }, ...(sub ? [{ text: `  ${sub}`, options: { fontSize: many ? 8 : 9.5, color: HEX.grey } }] : [])] });
-      const cell = (f, hi) => OPTS.map(o => ({ text: f(o), options: { align: 'center', bold: !!hi, fill: { color: hi ? 'FFF6EF' : 'FFFFFF' } } }));
+        { text: `ปีแรก = ประหยัดต่อเดือน × 12 · ปีต่อไป แผงเสื่อม ${fmt1(D.deg * 100)}% ค่าไฟขึ้น ${fmt1(D.infl * 100)}% ต่อปี${D.omAfter ? ` · หลังปีที่ ${D.wYears} หักค่าดูแล ฿${fmt(D.omAfter)}/ปี` : ''}`, options: { fontSize: 10, color: C.accent5 } }
+      ], { x: 0.7, y: 0.95, w: 8.6, h: 0.66, fontSize: 13, valign: 'middle', margin: 0, isTextBox: true, objectName: 'Payback formula text' });
+      const head = o => ({ text: [{ text: o.name, options: { bold: true, breakLine: true } }, { text: `${fk(o.kwp)} kWp${o.hyb ? ` · แบต ${fmt1(o.batt)} kWh` : ''}`, options: { fontSize: 9 } }], options: { color: 'FFFFFF', fill: { color: o.hyb ? HEX.navy : HEX.orange }, align: 'center', valign: 'middle' } });
+      const lab = (t, sub) => ({ text: [{ text: t, options: { bold: true, color: HEX.ink2 } }, ...(sub ? [{ text: `  ${sub}`, options: { color: HEX.grey } }] : [])] });
+      const cell = (f, hi) => OP.map(o => ({ text: f(o), options: { align: 'center', bold: !!hi, fill: { color: hi ? 'FFF6EF' : 'FFFFFF' } } }));
       const N = { a: '(1)', b: '(2)', c: '(3)', d: '(4)', e: '(5)', f: '(6)' };
       const rows = [
-        [{ text: '', options: { fill: { color: 'FFFFFF' } } }, ...OPTS.map(head)],
+        [{ text: '', options: { fill: { color: 'FFFFFF' } } }, ...OP.map(head)],
         [lab(`${N.a} ค่าไฟก่อนติดตั้ง/เดือน`), ...cell(() => `฿${fmt(D.billNow)}`)],
         [lab(`${N.b} ค่าไฟหลังติดตั้ง/เดือน`), ...cell(o => `฿${fmt(D.billNow - o.saveBill)}`)],
-        [lab(`${N.c} ประหยัดค่าไฟ/เดือน`, `${N.a} − ${N.b}`), ...cell(o => `฿${fmt(o.saveBill)}`)],
-        ...(D.sell ? [[lab(`${N.d} ขายไฟคืน/เดือน`, `${D.sellRate} บ./หน่วย`), ...cell(o => `฿${fmt(o.sellMo)}`)]] : []),
-        [lab(`${D.sell ? N.e : N.d} ประหยัดปีแรก`, D.sell ? `(${N.c} + ${N.d}) × 12` : `${N.c} × 12`), ...cell(o => `฿${fmt(o.save * 12)}`)],
+        [lab(`${N.c} ประหยัดค่าไฟ/เดือน`, `${N.a}−${N.b}`), ...cell(o => `฿${fmt(o.saveBill)}`)],
+        ...(D.sell ? [[lab(`${N.d} ขายไฟคืน/เดือน`), ...cell(o => `฿${fmt(o.sellMo)}`)]] : []),
+        [lab(`${D.sell ? N.e : N.d} ประหยัดปีแรก`, D.sell ? `(${N.c}+${N.d})×12` : `${N.c}×12`), ...cell(o => `฿${fmt(o.save * 12)}`)],
         [lab(`${D.sell ? N.f : N.e} ราคาระบบรวม VAT`), ...cell(o => `฿${fmt(o.cost)}`)],
-        [lab('คืนทุนแบบง่าย', D.sell ? `${N.f} ÷ ${N.e}` : `${N.e} ÷ ${N.d}`), ...cell(o => (o.save > 0 ? `${fmt(o.cost)} ÷ ${fmt(o.save * 12)} = ${fmt1(o.paybackSimple)} ปี` : '–'))],
-        [lab('คืนทุน', `แผงเสื่อม ${fmt1(D.deg * 100)}% · ค่าไฟขึ้น ${fmt1(D.infl * 100)}%/ปี`), ...OPTS.map(o => ({ text: [{ text: o.payback ? `${fmt1(o.payback)} ปี` : 'เกิน 25 ปี', options: { bold: true, color: HEX.ink, breakLine: true } }, { text: `สุทธิ 25 ปี ฿${fmt(o.y25)}`, options: { fontSize: many ? 8 : 9, color: HEX.grey } }], options: { align: 'center', fill: { color: 'FFF6EF' } } }))]
+        [lab('คืนทุนแบบง่าย', D.sell ? `${N.f}÷${N.e}` : `${N.e}÷${N.d}`), ...cell(o => (o.save > 0 ? `${fmt1(o.paybackSimple)} ปี` : '–'))],
+        [lab('คืนทุน', 'คิดแผงเสื่อม/ค่าไฟขึ้น'), ...OP.map(o => ({ text: [{ text: o.payback ? `${fmt1(o.payback)} ปี` : 'เกิน 25 ปี', options: { bold: true, color: HEX.ink, breakLine: true } }, { text: `สุทธิ 25 ปี ฿${fmt(o.y25)}`, options: { fontSize: 9, color: HEX.grey } }], options: { align: 'center', fill: { color: 'FFF6EF' } } }))]
       ];
       const nr = rows.length - 1;
-      s.addTable(rows, { x: 0.5, y: 1.75, w: 9.0, colW: [many ? 2.2 : 2.9, ...OPTS.map(() => (many ? 6.8 : 6.1) / OPTS.length)], fontSize: many ? 9 : 11.5, color: HEX.ink, valign: 'middle', border: { type: 'solid', pt: 0.5, color: 'D9E1EF' }, rowH: [many ? 0.55 : 0.45, ...Array(nr - 1).fill(D.sell || many ? 0.27 : 0.31), 0.5], objectName: 'Payback calculation table' });
-      s.addText(`ค่าไฟหลังติดตั้งคำนวณรายชั่วโมงจากการใช้ไฟของบ้านและแดดแต่ละช่วงเวลา ไฟโซลาร์ใช้ในบ้านก่อน${HYB ? ' ส่วนเกินชาร์จแบตเตอรี่ไว้ใช้ตอนกลางคืน' : ''}${D.toTou && !D.tou ? ' คิดค่าไฟหลังติดตั้งด้วยมิเตอร์ TOU' : ''} · คืนทุนแบบง่ายใช้ประหยัดปีแรกคงที่ · คืนทุนจริงและกราฟ 25 ปีหน้าถัดไปคิดแผงเสื่อม ค่าไฟขึ้น และประกันแผง ${D.wYears} ปี`,
-        { x: 0.5, y: 4.78, w: 9.0, h: 0.42, fontSize: 9, color: C.accent5, margin: 0, valign: 'top', isTextBox: true, objectName: 'Payback note' });
-      s.addNotes(`ค่าไฟเฉลี่ย ${fk(D.T)} บาท/หน่วย · ผลิตไฟ ${D.Y} หน่วย/kWp/วัน · ตัวอย่าง: ${OPTS[0].name} ราคา ฿${fmt(OPTS[0].cost)} ÷ ประหยัดปีละ ฿${fmt(OPTS[0].save * 12)} = ${fmt1(OPTS[0].paybackSimple)} ปี (แบบง่าย) · คืนทุนจริง ${fmt1(OPTS[0].payback)} ปี`);
-    }
+      s.addTable(rows, { x: 0.5, y: 1.72, w: 9.0, colW: [3.0, ...OP.map(() => 6.0 / OP.length)], fontSize: 12, color: HEX.ink, valign: 'middle', border: { type: 'solid', pt: 0.5, color: 'D9E1EF' }, rowH: [0.55, ...Array(nr - 1).fill(0.28), 0.5], objectName: 'Payback calculation table' });
+      s.addNotes(`ค่าไฟหลังติดตั้งคิดรายชั่วโมงจากการใช้ไฟของบ้านและแดดแต่ละช่วงเวลา${D.toTou && !D.tou ? ' ด้วยมิเตอร์ TOU' : ''} · คืนทุนแบบง่าย = ราคา ÷ ประหยัดปีแรก · คืนทุนคิดแผงเสื่อม ค่าไฟขึ้น และประกันแผง ${D.wYears} ปี · ค่าไฟเฉลี่ย ${fk(D.T)} บาท/หน่วย · ผลิตไฟ ${D.Y} หน่วย/kWp/วัน`);
+    });
 
     // ---------- 25-year value ----------
     {
@@ -643,13 +679,31 @@
     // ---------- portfolio ----------
     pres.addSection({ title: 'เกี่ยวกับเรา' });
     {
-      const s = pres.addSlide({ masterName: 'ST Portfolio', sectionTitle: 'เกี่ยวกับเรา' });
+      // รูปผลงานของบริษัท (proposal-portfolio.js) ใส่ในทุก Proposal: คงสัดส่วนเดิม จัดเป็นแถวที่ความกว้างเท่ากัน
+      const PF = (assets.portfolio || []).filter(p => p && p.data && p.w > 0 && p.h > 0).slice(0, 8);
+      const s = pres.addSlide({ masterName: PF.length ? 'ST Content' : 'ST Portfolio', sectionTitle: 'เกี่ยวกับเรา' });
       s.addText('ผลงานที่ผ่านมา', { placeholder: 'title' });
-      for (let i = 1; i <= 6; i++) {
-        s.addText('', { placeholder: 'photo' + i, objectName: 'Photo slot portfolio ' + i });
-        s.addText([{ text: 'ชื่อผลงาน', options: { bold: true, color: C.text1 } }, { text: '  ·  ขนาด kWp  ·  จังหวัด', options: { color: C.accent5 } }], { placeholder: 'cap' + i });
+      if (PF.length) {
+        const X0 = 0.5, Y0 = 1.0, BW = 9.0, BH = 4.1, G = 0.12;
+        const rows = PF.length <= 3 ? [PF] : [PF.slice(0, Math.ceil(PF.length / 2)), PF.slice(Math.ceil(PF.length / 2))];
+        // ความสูงแถว ⇒ แถวกว้างเท่ากัน (W): h_r = (W − ช่องว่าง) / ผลรวม (กว้าง/สูง)
+        const ar = r => r.reduce((a, p) => a + p.w / p.h, 0);
+        const fitW = W => rows.reduce((a, r) => a + (W - G * (r.length - 1)) / ar(r), 0) + G * (rows.length - 1);
+        let W = BW; if (fitW(W) > BH) { let lo = 0, hi = BW; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; fitW(m) > BH ? (hi = m) : (lo = m); } W = lo; }
+        let y = Y0 + (BH - fitW(W)) / 2; const x0 = X0 + (BW - W) / 2;
+        rows.forEach((r, ri) => {
+          const h = (W - G * (r.length - 1)) / ar(r); let x = x0;
+          r.forEach((p, k) => { const w = h * p.w / p.h; s.addImage({ data: p.data, x, y, w, h, altText: p.title || 'ผลงาน SOLAR TOUCH', objectName: `Portfolio photo ${ri + 1}-${k + 1}` }); x += w + G; });
+          y += h + G;
+        });
+        s.addNotes('รูปผลงานของ SOLAR TOUCH ใส่ให้อัตโนมัติทุก Proposal · คลิกขวาที่รูป > เปลี่ยนรูป เพื่อใช้รูปงานอื่น');
+      } else {
+        for (let i = 1; i <= 6; i++) {
+          s.addText('', { placeholder: 'photo' + i, objectName: 'Photo slot portfolio ' + i });
+          s.addText([{ text: 'ชื่อผลงาน', options: { bold: true, color: C.text1 } }, { text: '  ·  ขนาด kWp  ·  จังหวัด', options: { color: C.accent5 } }], { placeholder: 'cap' + i });
+        }
+        s.addNotes('ใส่รูปผลงานจริง 6 งาน แล้วแก้คำบรรยายใต้รูป');
       }
-      s.addNotes('ใส่รูปผลงานจริง 6 งาน แล้วแก้คำบรรยายใต้รูป เช่น บ้านคุณ... · 10 kWp · นนทบุรี');
     }
 
     // ---------- installation steps ----------
@@ -713,7 +767,7 @@
     if (zip.file(tp)) {
       const scheme = `<a:clrScheme name="${THEME.name}">` + SLOTS.map(k => `<a:${k}><a:srgbClr val="${THEME.colors[k]}"/></a:${k}>`).join('') + '</a:clrScheme>';
       const x = await zip.file(tp).async('string');
-      zip.file(tp, x.replace(/<a:clrScheme\b[\s\S]*?<\/a:clrScheme>/, () => scheme).replace(/(<a:(?:theme|fontScheme)\b[^>]*?\bname=")[^"]*"/g, (_, h) => h + THEME.name + '"'));
+      zip.file(tp, x.replace(/<a:clrScheme\b[\s\S]*?<\/a:clrScheme>/, () => scheme).replace(/<a:cs typeface="[^"]*"\/>/g, '<a:cs typeface="TH Sarabun New"/>').replace(/(<a:(?:theme|fontScheme)\b[^>]*?\bname=")[^"]*"/g, (_, h) => h + THEME.name + '"'));
     }
     // PptxGenJS writes image placeholders without type="pic"; mark them so PowerPoint offers "insert picture"
     const picIdx = {};
@@ -737,6 +791,8 @@
         return i && ids.has(i[1]) && sp.indexOf('type="pic"') < 0 ? sp.replace(/<p:ph\s/, '<p:ph type="pic" ') : sp;
       }));
     }
+    // ไม่ใส่รายการโฟลเดอร์ใน zip (บางบริการคลาวด์ เช่น OneDrive/Google Drive เปิดไฟล์ที่มีรายการโฟลเดอร์ไม่ได้)
+    Object.keys(zip.files).forEach(n => { if (zip.files[n].dir) delete zip.files[n]; });
     return zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
   }
 
