@@ -203,20 +203,22 @@ details.more .in{background:var(--surface)}
 .qdoc .qmeta{display:flex;gap:18px;font-size:12px}
 .qdoc .qmeta span,.qdoc .qcus span{display:block;color:#666;font-size:11px}
 .qdoc .qcus .qfull{grid-column:1/-1}
-.qdoc .qcus{display:grid;grid-template-columns:1.2fr 1fr 1.6fr;gap:10px;background:#F2F5FB;border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.qdoc .qcus{display:grid;grid-template-columns:1.2fr 1fr 1.6fr;gap:10px;background:#F2F5FB;border-radius:8px;padding:8px 12px 14px;margin-bottom:12px;line-height:1.5}
 .qdoc .qtb{width:100%;border-collapse:collapse;font-size:12px}
-.qdoc .qtb th{background:#000;color:#fff;font-weight:600;padding:7px 6px;text-align:center}
-.qdoc .qtb td{padding:4px 6px;border-bottom:1px solid #e3e3e3;vertical-align:top}
+.qdoc .qtb th{background:#000;color:#fff;font-weight:600;padding:5px 6px 11px;text-align:center;line-height:1.4}
+.qdoc .qtb td{padding:3px 8px 9px;border-bottom:1px solid #e3e3e3;vertical-align:top;line-height:1.5}
 .qdoc .qtb tbody tr:nth-child(even) td{background:#f6f6f6}
 .qdoc .qtb td:first-child,.qdoc .qtb td:nth-child(3){text-align:center;white-space:nowrap}
 .qdoc .qtb .qmain td{font-weight:700}
 .qdoc .qtb .r{text-align:right;white-space:nowrap}
-.qdoc .qtb tfoot td{border:0;padding:4px 6px}
+.qdoc .qtb tfoot td{border:0;padding:2px 8px 6px}
 .qdoc .qtb tfoot td.r{text-align:right}
-.qdoc .qtb .qsum td{font-weight:700;font-size:14px;color:#fff;background:#0A2350}
+.qdoc .qtb .qsum td{font-weight:700;font-size:14px;color:#fff;background:#0A2350;padding:6px 8px 13px}
 .qdoc .qterms{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px;font-size:12px}
 .qdoc h3{font:700 13px "Bai Jamjuree",sans-serif;color:#0A2350;margin:0 0 4px}
-.qdoc ol{margin:0 0 10px;padding-left:18px}
+.qdoc .ql{margin:0 0 10px;display:grid;gap:2px}
+.qdoc .ql>div{display:flex;gap:6px;line-height:1.55}
+.qdoc .ql>div>span:first-child{flex:none;width:14px}
 .qdoc p{margin:0 0 10px}
 .qdoc .qnote{font-size:11px;color:#666;border-top:1px solid #e3e3e3;padding-top:8px}
 .qdoc .qsign{display:grid;grid-template-columns:1fr 1fr;gap:40px;text-align:center;margin-top:14px;font-size:12px}
@@ -419,8 +421,8 @@ const recOn=()=>['tax','none','people'].includes(val('program'));
 const quoteOn=()=>['tax','none','people'].includes(val('program'));
 /* โครงการโซลาร์ภาคประชาชน: 2 แพ็กเกจ 3.25 kWp 1 เฟส */
 const PEOPLE=[
-  {id:'p6h',ph:'1',kwp:3.25,panels:5,brand:'GoodWe',inv:6,model:'GW6000-ES-C10',type:'hybrid',batt:0,price:115000},
-  {id:'p5o',ph:'1',kwp:3.25,panels:5,brand:'GoodWe',inv:5,model:'GW5000-DNS-G40',type:'ongrid',batt:0,price:99000}];
+  {id:'p5o',ph:'1',kwp:3.25,panels:5,brand:'GoodWe',inv:5,model:'GW5000-DNS-G40',type:'ongrid',batt:0,price:99000},
+  {id:'p6h',ph:'1',kwp:3.25,panels:5,brand:'GoodWe',inv:6,model:'GW6000-ES-C10',type:'hybrid',batt:0,price:115000}];
 const SUBSIDY=75000,ADD_BATT=75000,ADD_PANEL=5000;
 PEOPLE.forEach(o=>o.care=3);
 /* โครงการโซลาร์ภาคประชาชน ตัวเลือกที่ 3: ขนาดที่เหมาะกับค่าไฟ (ราคาโครงการ ล้างแผง/ประกันอัคคีภัย 7 ปี) */
@@ -477,9 +479,9 @@ function drawRec(){const box=$('#recBox'),r=recCalc();lastRec=r;const tax=recOn(
   $('#rec-sub').textContent=val('program')==='people'?'เลือกได้ หรือข้ามไปก็ได้':'เลือกได้ หรือข้ามไปก็ได้';
   if(!r){box.innerHTML='<p class="lead" style="margin:0">กรอกค่าไฟเฉลี่ยต่อเดือนในข้อ 3 เพื่อดูขนาดที่แนะนำ</p>';return}
   if(r.mode==='people'){const pick=(form.elements.recPick&&form.elements.recPick.value)||'';
-    $('#qLbl').textContent='ดาวน์โหลดใบเสนอราคา · ตัวเลือก '+(pick||(r.ph==='3'?'3':r.night?'1':'2'));
+    $('#qLbl').textContent='ดาวน์โหลดใบเสนอราคา · ตัวเลือก '+(pick||(r.ph==='3'?'3':r.night?'2':'1'));
     const c3=r.o3?peopleCard(3,r.o3,r,'ขนาดเหมาะกับค่าไฟ',pick,'ขนาดที่เหมาะที่สุด'):`<div class="ro"><div class="box"><span class="k">ตัวเลือกที่ 3 · ขนาดที่เหมาะที่สุด</span><span class="lead" style="margin:0">กรอกค่าไฟเฉลี่ยต่อเดือนในข้อ 3 เพื่อดูขนาดที่เหมาะกับบ้านคุณ</span></div></div>`;
-    box.innerHTML=`<div class="recs" role="radiogroup" aria-label="ตัวเลือกที่แนะนำ">${r.ph==='1'?peopleCard(1,r.o1,r,r.night,pick)+peopleCard(2,r.o2,r,!r.night,pick):''}${c3}</div>
+    box.innerHTML=`<div class="recs" role="radiogroup" aria-label="ตัวเลือกที่แนะนำ">${r.ph==='1'?peopleCard(1,r.o1,r,!r.night,pick)+peopleCard(2,r.o2,r,r.night,pick):''}${c3}</div>
   <p class="fine">${r.ph==='3'?'แพ็กเกจ 3.25 kWp มีเฉพาะ 1 เฟส · ':r.phKnown?'':'คิดจากมิเตอร์ 1 เฟส · '}ประเมินเบื้องต้น ทีมงานยืนยันหลังสำรวจหน้างาน</p>`;return}
   $('#qLbl').textContent='ดาวน์โหลดใบเสนอราคา · ตัวเลือก '+(((form.elements.recPick&&form.elements.recPick.value))||(r.night?'2':'1'));
   const pick=(form.elements.recPick&&form.elements.recPick.value)||'';
@@ -495,7 +497,7 @@ let quoteNo='';
 const QPANEL='PV module, Jinko, 650W, N-Type, JKM650N-66QL6-BDV-F2-EN';
 const money=n=>(+n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const escH=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function chosenPkg(){const r=lastRec;if(!r)return null;const k=(form.elements.recPick&&form.elements.recPick.value)||(r.mode==='people'?(r.ph==='3'?'3':r.night?'1':'2'):(r.night?'2':'1'));const o=k==='3'?r.o3:k==='2'?r.o2:r.o1;return o?{k,o,ph:o.ph||r.ph}:null}
+function chosenPkg(){const r=lastRec;if(!r)return null;const k=(form.elements.recPick&&form.elements.recPick.value)||(r.ph==='3'&&r.mode==='people'?'3':r.night?'2':'1');const o=k==='3'?r.o3:k==='2'?r.o2:r.o1;return o?{k,o,ph:o.ph||r.ph}:null}
 function quoteHTML(){const c=chosenPkg();if(!c)return'';const o=c.o;
   if(!quoteNo)quoteNo=refCode();
   const pre=Math.round(o.price/1.07*100)/100,vat=Math.round((o.price-pre)*100)/100;
@@ -516,9 +518,9 @@ function quoteHTML(){const c=chosenPkg();if(!c)return'';const o=c.o;
   <tr><td></td><td>- All licenses and permits required ได้แก่<br>&nbsp;&nbsp;a) ใบอนุญาตดำเนินการก่อสร้างกับเจ้าหน้าที่ท้องถิ่น<br>&nbsp;&nbsp;b) ใบขออนุญาตเพื่อขนานไฟฟ้าจากทางการไฟฟ้า</td><td>(Included)</td><td></td><td></td></tr>
   </tbody><tfoot><tr><td colspan="4" class="r">รวมก่อน VAT</td><td class="r">${money(pre)}</td></tr><tr><td colspan="4" class="r">VAT 7%</td><td class="r">${money(vat)}</td></tr>${part?`<tr><td colspan="4" class="r"><b>รวมทั้งสิ้น</b></td><td class="r"><b>${money(o.price)}</b></td></tr><tr><td colspan="4" class="r">หัก เงินสนับสนุนโครงการโซลาร์ภาคประชาชน (สูงสุด 75,000 บาท)</td><td class="r">-${money(o.price-net)}</td></tr><tr class="qsum"><td colspan="4" class="r">ส่วนต่างที่ลูกค้าชำระ (THB)</td><td class="r">${money(net)}</td></tr>`:`<tr class="qsum"><td colspan="4" class="r">รวมทั้งสิ้น (THB)</td><td class="r">${money(o.price)}</td></tr>${ppl?`<tr><td colspan="4" class="r">เงินสนับสนุนที่จะได้รับคืนจากภาครัฐภายหลัง (สูงสุด 75,000 บาท)</td><td class="r">${money(o.price-net)}</td></tr><tr><td colspan="4" class="r">ต้นทุนสุทธิหลังได้รับเงินสนับสนุน</td><td class="r">${money(net)}</td></tr>`:''}`}</tfoot></table>
   <div class="qterms">
-    <div><h3>Payment Terms</h3>${part?'<ol><li>ชำระส่วนต่างก่อนเข้าติดตั้ง</li></ol>':'<ol><li>50% เมื่อตกลงว่าจ้างในการติดตั้ง พร้อมค่าอุปกรณ์การติดตั้ง</li><li>30% เมื่อนำอุปกรณ์ติดตั้งไปไว้ที่หน้างาน</li><li>20% เมื่อติดตั้งระบบโซลาร์และทดสอบระบบแล้วเสร็จ</li></ol>'}
+    <div><h3>Payment Terms</h3>${part?'<div class="ql"><div><span>1.</span><span>ชำระส่วนต่างก่อนเข้าติดตั้ง</span></div></div>':'<div class="ql"><div><span>1.</span><span>50% เมื่อตกลงว่าจ้างในการติดตั้ง พร้อมค่าอุปกรณ์การติดตั้ง</span></div><div><span>2.</span><span>30% เมื่อนำอุปกรณ์ติดตั้งไปไว้ที่หน้างาน</span></div><div><span>3.</span><span>20% เมื่อติดตั้งระบบโซลาร์และทดสอบระบบแล้วเสร็จ</span></div></div>'}
       <h3>Bank Account</h3><p>Account Number : 316-418066-9<br>Name of beneficiary : SOLAR TOUCH CO.,LTD.<br>Name of Bank : Siam Commercial Bank</p></div>
-    <div><h3>Warranty</h3><ol><li>โครงสร้างและอุปกรณ์ยึดจับ (Mounting) เป็นเวลา 10 ปี</li><li>Solar PV Module:<br>2.1) Defect Warranty เป็นเวลา 12 ปี<br>2.2) Performance Warranty เป็นเวลา 30 ปี</li><li>Hybrid Inverter และ Battery เป็นเวลา 10 ปี</li>${ppl?`<li>รับประกันงานระบบอื่นๆ เป็นเวลา 3 ปี</li><li>ล้างแผงฟรี ${o.care===7?'เป็นเวลา 7 ปี':'3 ครั้ง เป็นเวลา 3 ปี'}</li><li>ประกันอัคคีภัย ${o.care||3} ปี</li>`:'<li>รับประกันงานระบบอื่นๆ เป็นเวลา 2 ปี</li><li>ล้างแผงฟรี 2 ครั้ง เป็นเวลา 2 ปี</li>'}</ol></div>
+    <div><h3>Warranty</h3><div class="ql"><div><span>1.</span><span>โครงสร้างและอุปกรณ์ยึดจับ (Mounting) เป็นเวลา 10 ปี</span></div><div><span>2.</span><span>Solar PV Module:<br>2.1) Defect Warranty เป็นเวลา 12 ปี<br>2.2) Performance Warranty เป็นเวลา 30 ปี</span></div><div><span>3.</span><span>Hybrid Inverter และ Battery เป็นเวลา 10 ปี</span></div><div><span>4.</span><span>รับประกันงานระบบอื่นๆ เป็นเวลา 3 ปี</span></div><div><span>5.</span><span>ล้างแผงฟรี ${o.care===7?'เป็นเวลา 7 ปี':'3 ครั้ง เป็นเวลา 3 ปี'}</span></div><div><span>6.</span><span>ประกันอัคคีภัย ${o.care||3} ปี</span></div><div><span>7.</span><span>รับประกันงานระบบอื่นๆ เป็นเวลา 2 ปี</span></div><div><span>8.</span><span>ล้างแผงฟรี 2 ครั้ง เป็นเวลา 2 ปี</span></div></div></div>
   </div>
   <p class="qnote">${ong?'<b style="color:#C42F2A">หมายเหตุสำคัญ: ระบบ On-Grid เพิ่มแบตเตอรี่ในอนาคตไม่ได้</b><br>':''}${part?'ขนาด 3–4.99 kWp: ลูกค้าชำระเฉพาะส่วนต่าง บริษัทรับเงินสนับสนุนจากภาครัฐโดยตรง · ':ppl?'ขนาด 5–10 kWp: ลูกค้าชำระเต็มจำนวน และรับเงินสนับสนุนจากภาครัฐภายหลัง (ตามจริงไม่เกิน 75,000 บาท) · ':''}ใบเสนอราคาเบื้องต้นจากข้อมูลที่ลูกค้ากรอก ขนาดและราคาสุดท้ายจะยืนยันอีกครั้งหลังสำรวจหน้างาน</p>
   <div class="qsign"><div>ผู้เสนอราคา<br><br>.................................................<br>บริษัท โซลาร์ทัช จำกัด</div><div>ลูกค้าผู้อนุมัติ<br><br>.................................................<br>วันที่ ........./........./.........</div></div>
