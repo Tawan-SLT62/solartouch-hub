@@ -14,7 +14,5 @@ window.SOLARTOUCH_CONFIG = {
     appId: "1:397961316003:web:6cf3873cf3b9fb6e0da116"
   },
   adminEmails: [
-  ],
-  // ลิงก์หน้าให้ลูกค้าลงทะเบียน (แสดงในเมนู "ลูกค้าลงทะเบียน") เว้นว่างเพื่อใช้ register.html ในเว็บนี้
-  registerUrl: "https://tawan-slt62.github.io/solartouchst-web/"
+  ]
 };
