@@ -327,7 +327,7 @@
         { rect: { x: 0.5, y: 0.45, w: 2.9, h: 0.95, fill: { color: C.background1 }, rectRadius: 0.1 } },
         { image: { data: logo, x: 0.65, y: 0.55, w: 2.6, h: 0.75 } },
         { placeholder: { options: { name: 'title', type: 'title', x: 0.5, y: 1.85, w: 6.4, h: 1.0, fontSize: 40, bold: true, color: C.background1, valign: 'top', align: 'left', margin: 0 }, text: 'Solar Proposal' } },
-        { placeholder: { options: { name: 'body', type: 'body', x: 0.5, y: 2.9, w: 6.4, h: 1.5, fontSize: 16, color: 'BFCDEE', valign: 'top', align: 'left', margin: 0 }, text: 'ลูกค้า' } },
+        { placeholder: { options: { name: 'body', type: 'body', x: 0.5, y: 2.9, w: 4.8, h: 1.8, fontSize: 16, color: 'BFCDEE', valign: 'top', align: 'left', margin: 0 }, text: 'ลูกค้า' } },
         { text: { text: `${co.name}  ·  ${co.phone}  ·  ${co.web}`, options: { x: 0.5, y: 5.0, w: 9, h: 0.3, fontSize: 10, color: 'BFCDEE', margin: 0 } } }
       ]
     });
@@ -383,17 +383,18 @@
         ...(meta.addr ? [{ text: meta.addr, options: { breakLine: true } }] : []),
         { text: 'ข้อเสนอระบบผลิตไฟฟ้าพลังงานแสงอาทิตย์  ·  ' + meta.date }
       ], { placeholder: 'body' });
-      // แสดงทางเลือกตามขนาด (ไม่ซ้ำยี่ห้อ) และยี่ห้อที่เสนอ
-      const lines = SIZES.slice(0, 4).map(o => `${o.name} ${fk(o.kwp)} kWp`);
-      const brandLine = D.brands && D.brands.length > 1 ? `อินเวอร์เตอร์ ${D.brands.join(' / ')}` : '';
-      const n = lines.length + (brandLine ? 1 : 0), lh = 0.34;
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 6.85, y: 1.75, w: 2.65, h: 0.95 + lh * (n + 1), rectRadius: 0.1, fill: { color: C.accent1 }, line: { type: 'none' }, objectName: 'Options panel' });
-      s.addImage({ data: I.panelW, x: 7.08, y: 1.92, w: 0.45, h: 0.45, objectName: 'Panel icon' });
-      s.addText([
-        { text: 'ทางเลือกในข้อเสนอนี้', options: { fontSize: 12, color: 'FFFFFF', breakLine: true, paraSpaceAfter: 4 } },
-        ...lines.map((t, k) => ({ text: t, options: { fontSize: 12, bold: true, color: 'FFFFFF', breakLine: k < lines.length - 1 || !!brandLine } })),
-        ...(brandLine ? [{ text: brandLine, options: { fontSize: 12, color: 'FFFFFF' } }] : [])
-      ], { x: 7.08, y: 2.45, w: 2.35, h: 0.15 + lh * (n + 1), valign: 'top', margin: 0, isTextBox: true, objectName: 'Options text' });
+      // ทางเลือกในข้อเสนอ: ชื่อ + ขนาด (ตัวใหญ่) แล้วบรรทัดแบตเตอรี่
+      const list = OPTS.slice(0, 4), big = list.length <= 3;
+      const items = [];
+      list.forEach((o, k) => {
+        items.push({ text: `${o.name} ${fk(o.kwp)} kWp`, options: { fontSize: big ? 24 : 19.5, bold: true, color: 'FFFFFF', breakLine: true } });
+        items.push({ text: o.hyb ? `+ Bat ${fmt1(o.batt)} kWh` : 'No Battery', options: { fontSize: big ? 18 : 15, color: 'FFE7D6', breakLine: k < list.length - 1, paraSpaceAfter: 4 } });
+      });
+      const ph = 0.8 + list.length * (big ? 0.62 : 0.56);
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 5.55, y: 1.7, w: 3.95, h: ph, rectRadius: 0.1, fill: { color: C.accent1 }, line: { type: 'none' }, objectName: 'Options panel' });
+      s.addImage({ data: I.panelW, x: 5.78, y: 1.85, w: 0.4, h: 0.4, objectName: 'Panel icon' });
+      s.addText('Options', { x: 6.28, y: 1.83, w: 3.0, h: 0.42, fontSize: 21, color: 'FFFFFF', valign: 'middle', margin: 0, isTextBox: true, objectName: 'Options label' });
+      s.addText(items, { x: 5.78, y: 2.35, w: 3.55, h: ph - 0.7, valign: 'top', margin: 0, isTextBox: true, objectName: 'Options text' });
     }
 
     // ---------- current usage ----------
@@ -423,7 +424,7 @@
         { text: `ระบบออนกริดออกแบบให้พอดีกับไฟที่ใช้กลางวัน (${fmt1(D.dD)} หน่วย/วัน) ส่วนระบบไฮบริดเพิ่มแผงและแบตเตอรี่ เพื่อเก็บไฟไว้ใช้กลางคืน (${fmt1(D.nD)} หน่วย/คืน) คำนวณที่ ${fmt1(D.Y)} หน่วย/kWp/วัน`, options: { color: C.text1, breakLine: D.toTou } },
         ...(D.tou ? [{ text: `มิเตอร์ TOU: On-peak ${fmt(D.onU)} หน่วย (${D.rOn} บาท) · Off-peak ${fmt(D.offU)} หน่วย (${D.rOff} บาท) โซลาร์ผลิตไฟช่วง On-peak ที่ค่าไฟแพง`, options: { color: C.accent1, bold: true } }]
           : D.toTou ? [{ text: `แนะนำเปลี่ยนเป็นมิเตอร์ TOU หลังติดตั้ง: กลางวันใช้ไฟจากโซลาร์ กลางคืนจ่ายค่าไฟ Off-peak ${D.rOff} บาท/หน่วย`, options: { color: C.accent1, bold: true } }] : [])
-      ], { x: 0.75, y: 4.05, w: 8.5, h: 0.85, fontSize: D.toTou ? 12 : 13, valign: 'middle', margin: 0, isTextBox: true });
+      ], { x: 0.75, y: 4.05, w: 8.5, h: 0.85, fontSize: 12, valign: 'middle', margin: 0, isTextBox: true });
     }
 
     // ---------- daily load vs production ----------
@@ -475,8 +476,8 @@
         card(s, x, 1.05, 4.4, 4.0, C.background2, t + ' card');
         s.addText(t, { x: x + 0.25, y: 1.15, w: 3.9, h: 0.4, fontSize: 16, bold: true, color: C.text2, margin: 0, isTextBox: true });
         flow(s, x + 0.55, 1.65, hyb, false, t);
-        s.addText(desc, { x: x + 0.25, y: 3.68, w: 3.9, h: 0.75, fontSize: 10.5, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
-        s.addText(pts.map(([p, ok], k) => ({ text: (ok ? '✓  ' : '!  ') + p, options: { color: ok ? HEX.green : 'A86400', breakLine: k < pts.length - 1 } })), { x: x + 0.25, y: 4.42, w: 3.9, h: 0.6, fontSize: 10.5, bold: true, valign: 'top', margin: 0, isTextBox: true });
+        s.addText(desc, { x: x + 0.25, y: 3.55, w: 3.9, h: 0.9, fontSize: 13.5, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
+        s.addText(pts.map(([p, ok], k) => ({ text: (ok ? '✓  ' : '!  ') + p, options: { color: ok ? HEX.green : 'A86400', breakLine: k < pts.length - 1 } })), { x: x + 0.25, y: 4.52, w: 3.9, h: 0.55, fontSize: 10.5, bold: true, valign: 'top', margin: 0, isTextBox: true });
       });
     }
 
@@ -493,7 +494,7 @@
         circleIcon(s, ic, x + 0.25, 1.2, 0.55, col, t);
         s.addText(t, { x: x + 0.95, y: 1.27, w: 3.3, h: 0.42, fontSize: 16, bold: true, color: col, margin: 0, isTextBox: true });
         flow(s, x + 0.55, 1.95, true, true, t + ' outage', backup);
-        s.addText(txt, { x: x + 0.25, y: 3.95, w: 3.95, h: 1.05, fontSize: 10.5, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
+        s.addText(txt, { x: x + 0.25, y: 3.92, w: 3.95, h: 1.1, fontSize: 13.5, color: C.text1, valign: 'top', margin: 0, isTextBox: true });
       });
       s.addNotes('ไฟดับแล้วทั้งออนกริดและไฮบริดหยุดทำงานเพื่อความปลอดภัยของเจ้าหน้าที่การไฟฟ้า (Anti-Islanding) ถ้าต้องการใช้ไฟตอนไฟดับ ต้องทำระบบ Backup เพิ่ม');
     }
@@ -516,11 +517,11 @@
         showTitle: true, title: 'ระบบ 10 kWp: กำลังผลิตเฉลี่ยตลอดวัน', titleFontSize: 12, titleColor: HEX.ink, titleFontFace: '+mn-lt', objectName: 'Solar production curve 10 kWp'
       }));
       card(s, 6.55, 1.0, 2.95, 4.05, C.background2, 'Why 7 kW');
-      const b = t => ({ text: t, options: { bullet: { indent: 12 }, fontSize: 10.5, color: C.text1, breakLine: true } });
+      const b = t => ({ text: t, options: { bullet: { indent: 12 }, fontSize: 13.5, color: C.text1, breakLine: true } });
       const last = b('การสูญเสียในสายไฟและอินเวอร์เตอร์'); last.options.breakLine = false;
       s.addText([
         { text: `ทำไมติด 10 kWp ได้พีคราว ${fmt1(peak)} kW`, options: { bold: true, fontSize: 13, color: C.text2, breakLine: true } },
-        { text: '10 kWp คือกำลังของแผงในห้องทดสอบ ใช้งานจริงกำลังลดลงเพราะ', options: { fontSize: 10.5, color: C.text1, breakLine: true, paraSpaceAfter: 4 } },
+        { text: '10 kWp คือกำลังของแผงในห้องทดสอบ ใช้งานจริงกำลังลดลงเพราะ', options: { fontSize: 13.5, color: C.text1, breakLine: true, paraSpaceAfter: 4 } },
         b('ความร้อนของแผง'), b('มุมและทิศของหลังคา'), b('ฝุ่น เมฆ และฤดูกาล'), last
       ], { x: 6.75, y: 1.12, w: 2.6, h: 2.0, valign: 'top', margin: 0, isTextBox: true, objectName: 'Why peak text' });
       PANS.slice(0, 3).forEach((o, i) => {
@@ -574,10 +575,10 @@
         row('ราคารวม VAT', o => `฿${fmt(o.cost)}`, true),
         row('คืนทุน', o => (o.payback ? `${fmt1(o.payback)} ปี` : 'เกิน 25 ปี'), true)
       ];
-      const rh = 0.29, hh = 0.55, tH = hh + (rows.length - 1) * rh;
-      s.addTable(rows, { x: 0.5, y: 1.0, w: 9.0, colW: [2.1, ...OP.map(() => cw)], fontSize: 12, color: HEX.ink, valign: 'middle', border: { type: 'solid', pt: 0.5, color: 'D9E1EF' }, rowH: [hh, ...Array(rows.length - 1).fill(rh)], objectName: 'Options comparison table' });
+      const rh = rows.length > 10 ? 0.3 : 0.31, hh = 0.55, tH = hh + (rows.length - 1) * rh;
+      s.addTable(rows, { x: 0.5, y: 1.0, w: 9.0, colW: [2.1, ...OP.map(() => cw)], fontSize: 13.5, margin: [1, 4, 1, 4], color: HEX.ink, valign: 'middle', border: { type: 'solid', pt: 0.5, color: 'D9E1EF' }, rowH: [hh, ...Array(rows.length - 1).fill(rh)], objectName: 'Options comparison table' });
       s.addText(`* วงจรสำรอง ${fmt(D.backupW)} W (ตู้เย็น ไฟ Wi-Fi ปั๊มน้ำ) · ทุกระบบหยุดทำงานเมื่อไฟดับ ต้องทำระบบ Backup เพิ่ม (ยังไม่รวมในราคา)${D.sell ? ` · ขายไฟคืน ${D.sellRate} บาท/หน่วย` : ''}${D.toTou && !D.tou ? ` · คิดค่าไฟหลังติดตั้งด้วยมิเตอร์ TOU${D.meterCost ? ' รวมค่าเปลี่ยนมิเตอร์' : ''}` : ''}`,
-        { x: 0.5, y: Math.min(4.62, 1.0 + tH + 0.1), w: 9.0, h: 0.5, fontSize: 10, color: C.accent5, margin: 0, valign: 'top', isTextBox: true });
+        { x: 0.5, y: Math.min(4.75, 1.0 + tH + 0.12), w: 9.0, h: 0.45, fontSize: 10, color: C.accent5, margin: 0, valign: 'top', isTextBox: true });
       s.addNotes('ตัวเลขคำนวณจากโปรแกรม SOLARTOUCH ราคาเป็นราคามาตรฐาน แก้ได้ก่อนส่งลูกค้า');
     });
 
@@ -731,7 +732,7 @@
       s.addText([
         { text: 'ดูแลให้ครบทุกขั้นตอน  ', options: { bold: true, color: C.text2 } },
         { text: `ทีมงาน SOLAR TOUCH ดูแลตั้งแต่สำรวจหน้างาน ติดตั้ง จนยื่นขนานไฟกับการไฟฟ้า ลูกค้าติดตามสถานะงานได้ตลอด และชำระเงินตามงวด ${terms.map(t => t.pct).join(' / ')}`, options: { color: C.text1 } }
-      ], { x: 0.75, y: 3.65, w: 8.5, h: 0.9, fontSize: 12, valign: 'middle', margin: 0, isTextBox: true });
+      ], { x: 0.75, y: 3.65, w: 8.5, h: 0.9, fontSize: 15, valign: 'middle', margin: 0, isTextBox: true });
     }
 
     // ---------- terms & approval ----------
@@ -806,3 +807,4 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ST_PROPOSAL = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+

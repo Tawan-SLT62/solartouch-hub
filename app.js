@@ -250,13 +250,14 @@ function allEvents(){const ev=[];S.jobs.forEach((j,id)=>{
 /* ---------- render ---------- */
 let raf=0;function scheduleRender(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render()})}
 function render(){applyPerms();renderChrome();renderView();renderDrawer();renderLightbox()}
-const TITLES={dash:'ภาพรวม',board:'บอร์ดงานติดตั้ง',cal:'ปฏิทินงาน',map:'แผนที่งานติดตั้ง',list:'รายการลูกค้า',team:'ทีมงาน',pay:'สถานะการจ่ายเงิน',bonus:'Job Bonus',perm:'สิทธิ์การใช้งาน'};
+const TITLES={dash:'ภาพรวม',board:'บอร์ดงานติดตั้ง',cal:'ปฏิทินงาน',map:'แผนที่งานติดตั้ง',list:'รายการลูกค้า',team:'ทีมงาน',pay:'สถานะการจ่ายเงิน',bonus:'Job Bonus',perm:'สิทธิ์การใช้งาน',leads:'ลูกค้าลงทะเบียน'};
 function renderChrome(){
-  if((S.view==='pay'&&!can('finance.view'))||(S.view==='bonus'&&!can('bonus.view.all')&&!can('bonus.view.own'))||(S.view==='perm'&&realRole()!=='admin'))S.view='dash';
+  if((S.view==='pay'&&!can('finance.view'))||(S.view==='bonus'&&!can('bonus.view.all')&&!can('bonus.view.own'))||(S.view==='perm'&&realRole()!=='admin')||(S.view==='leads'&&!can('leads.view')))S.view='dash';
   $('#vtitle').textContent=TITLES[S.view];
   document.querySelectorAll('.nav [data-view="pay"]').forEach(b=>b.hidden=!can('finance.view'));
   document.querySelectorAll('.nav [data-view="bonus"]').forEach(b=>b.hidden=!can('bonus.view.all')&&!can('bonus.view.own'));
   document.querySelectorAll('.nav [data-view="perm"]').forEach(b=>b.hidden=realRole()!=='admin');
+  document.querySelectorAll('.nav [data-view="leads"]').forEach(b=>{b.hidden=!can('leads.view');const n=newLeads();let bd=b.querySelector('.nbadge');if(!bd){bd=document.createElement('span');bd.className='nbadge';b.appendChild(bd)}bd.textContent=n;bd.hidden=!n});
   const pv=$('#previewBar');if(pv){pv.hidden=!S.previewRole;pv.innerHTML=S.previewRole?`กำลังดูหน้าจอในฐานะ <b>${esc(ROLES[S.previewRole])}</b> <button class="btn sm" data-preview="">กลับเป็นผู้ดูแลระบบ</button>`:''}
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===S.view));
   const M={live:['live','ซิงก์สดกับทีม'],demo:['demo','โหมดตัวอย่าง · ไม่บันทึก'],connecting:['','กำลังเชื่อมต่อ…'],offline:['','ออฟไลน์ · จะซิงก์เมื่อกลับมา']};const m=M[S.mode];
@@ -273,6 +274,7 @@ function renderView(){
   if(S.view!=='map'&&S.lmap){S.lmap.remove();S.lmap=null}
   if(S.view==='team'){v.innerHTML=teamHTML();return}
   if(S.view==='perm'){v.innerHTML=permHTML();return}
+  if(S.view==='leads'){v.innerHTML=leadsHTML();return}
   if(!S.loaded){v.innerHTML=`<div class="empty"><h2>กำลังโหลดงานของทีม</h2><p>เชื่อมต่อฐานข้อมูลร่วม เพื่อให้ทุกคนเห็นสถานะเดียวกันแบบเรียลไทม์</p></div>`;return}
   if(S.view==='map'){renderMap(v);return}
   let html='';
@@ -450,11 +452,12 @@ const PERMS=[
   ['bonus.view.all','ดูโบนัสของทุกคน'],
   ['bonus.view.own','ดูโบนัสของตัวเอง'],
   ['bonus.pay','บันทึกจ่ายโบนัสและปรับยอด'],
-  ['settings.edit','แก้อัตราโบนัสและงวดชำระเงิน']
+  ['settings.edit','แก้อัตราโบนัสและงวดชำระเงิน'],
+  ['leads.view','ดูและจัดการลูกค้าที่ลงทะเบียนผ่านเว็บ']
 ];
 const DEFAULT_PERMS={
-  manager:{'jobs.edit':false,'jobs.edit.own':true,'jobs.delete':true,'quote.view':true,'proposal.make':true,'finance.view':true,'finance.edit':true,'bonus.view.all':true,'bonus.view.own':true,'bonus.pay':false,'settings.edit':false},
-  staff:{'jobs.edit':false,'jobs.edit.own':true,'jobs.delete':false,'quote.view':false,'proposal.make':true,'finance.view':false,'finance.edit':false,'bonus.view.all':false,'bonus.view.own':true,'bonus.pay':false,'settings.edit':false}
+  manager:{'jobs.edit':false,'jobs.edit.own':true,'jobs.delete':true,'quote.view':true,'proposal.make':true,'finance.view':true,'finance.edit':true,'bonus.view.all':true,'bonus.view.own':true,'bonus.pay':false,'settings.edit':false,'leads.view':true},
+  staff:{'jobs.edit':false,'jobs.edit.own':true,'jobs.delete':false,'quote.view':false,'proposal.make':true,'finance.view':false,'finance.edit':false,'bonus.view.all':false,'bonus.view.own':true,'bonus.pay':false,'settings.edit':false,'leads.view':false}
 };
 const DEFAULT_APP={
   installments:[{k:'dep',label:'มัดจำเมื่ออนุมัติ',pct:50,stage:'deal'},{k:'inst',label:'งวดติดตั้งแล้วเสร็จ',pct:40,stage:'install'},{k:'final',label:'งวดสุดท้าย COD',pct:10,stage:'done'}],
@@ -747,7 +750,7 @@ function setRole(key,role){if(BK.kind==='firebase'){const cur=S.members.find(m=>
   return upsert('roles',key,{role},S.roleMap[key]!=null).catch(writeErr)}
 
 /* ---------- more menu (phones) ---------- */
-function openMore(){const items=[['team','ทีมงาน'],...(can('finance.view')?[['pay','สถานะการจ่ายเงิน']]:[]),...(can('bonus.view.all')||can('bonus.view.own')?[['bonus','Job Bonus']]:[]),...(realRole()==='admin'?[['perm','สิทธิ์การใช้งาน']]:[])];
+function openMore(){const items=[...(can('leads.view')?[['leads','ลูกค้าลงทะเบียน'+(newLeads()?` (${newLeads()} ใหม่)`:'')]]:[]),['team','ทีมงาน'],...(can('finance.view')?[['pay','สถานะการจ่ายเงิน']]:[]),...(can('bonus.view.all')||can('bonus.view.own')?[['bonus','Job Bonus']]:[]),...(realRole()==='admin'?[['perm','สิทธิ์การใช้งาน']]:[])];
   modal('เมนูเพิ่มเติม',`<div class="morelist">${items.map(([k,t])=>`<button class="btn" data-view="${k}">${esc(t)}</button>`).join('')}${BK&&BK.kind==='firebase'?'<button class="btn danger" data-act="signout">ออกจากระบบ</button>':''}</div>`)}
 
 /* ---------- drawer ---------- */
@@ -1132,13 +1135,14 @@ function openNew(){if(!S.canWrite)return;
     const id=rid('j');const j=makeJob(f);closeModal();await createJob(id,j);if(S.view==='dash'||S.view==='team')S.view='board';render();openDrawer(id,'quote');toast('สร้างงาน '+j.code+' แล้ว')});
 }
 function openApptModal(){if(!S.canWrite)return;modal('เพิ่มนัดหมาย',`<div style="padding:20px">${apptForm('apm',null)}</div>`)}
-function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML='';if(!S.open)$('#scrim').hidden=true}
+function closeModal(){S.leadOpen=null;S.leadImg=null;if(leadFileUnsub){leadFileUnsub();leadFileUnsub=null}$('#modal').hidden=true;$('#modal').innerHTML='';if(!S.open)$('#scrim').hidden=true}
 function addAppt(jobId,f){const j=S.jobs.get(jobId);if(!j||!f.date)return;const a={id:rid('a'),date:f.date,time:f.time||'',type:f.type||'other',who:f.who||null,note:f.note||''};
   saveJob(jobId,{appts:[...(j.appts||[]),a]},`เพิ่มนัด${(APPT[a.type]||APPT.other)[0]} ${dTH(parseYmd(a.date))}${a.time?' '+a.time:''}`);toast('บันทึกนัดหมายแล้ว')}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-view],[data-act],[data-open],[data-stage],[data-tab],[data-filter],[data-stagejump],[data-rm],[data-rmmember],[data-cal],[data-day],[data-mapstage],[data-focus],[data-photo],[data-delphoto],[data-rmappt],[data-pmjump],[data-payf],[data-preview],[data-bpay],[data-bunpay],[data-rmins],[data-rmtier],[data-clrpay],[data-btab],[data-rmcrew],[data-cpay],[data-cunpay],[data-rmctier],[data-rmroster],[data-copy],[data-useopt],[data-hideteam],[data-unhideteam]');if(!t)return;
+  const t=e.target.closest('[data-view],[data-act],[data-open],[data-stage],[data-tab],[data-filter],[data-stagejump],[data-rm],[data-rmmember],[data-cal],[data-day],[data-mapstage],[data-focus],[data-photo],[data-delphoto],[data-rmappt],[data-pmjump],[data-payf],[data-preview],[data-bpay],[data-bunpay],[data-rmins],[data-rmtier],[data-clrpay],[data-btab],[data-rmcrew],[data-cpay],[data-cunpay],[data-rmctier],[data-rmroster],[data-copy],[data-useopt],[data-hideteam],[data-unhideteam],[data-lead],[data-leadf],[data-leadst],[data-leadjob],[data-leadimg],[data-copylink],[data-leaddel]');if(!t)return;
+  if(leadClick(t))return;
   if(t.matches('[data-copy]')){copy(t.dataset.copy,'คัดลอกอีเมลแล้ว');return}
   if(t.dataset.hideteam){const id=t.dataset.hideteam;arm(t,'ยืนยัน? กดอีกครั้ง',()=>setHidden(id,true));return}
   if(t.dataset.unhideteam){setHidden(t.dataset.unhideteam,false);return}
@@ -1284,11 +1288,91 @@ function showGate(state,email){
   $('#gateWho').textContent=email||''}
 function showApp(){const g=$('#gate');if(g)g.hidden=true;$('#app').hidden=false;$('#tabbar').hidden=false;render()}
 
+/* ---------- ลูกค้าลงทะเบียนผ่านเว็บ (register.html) ---------- */
+const PROG={tax:['ลดหย่อนภาษี 200,000','tax'],people:['โซลาร์ภาคประชาชน 75,000','people'],none:['ไม่เข้าร่วมโครงการ','unsure'],unsure:['ยังไม่แน่ใจ','unsure']};
+const LST={new:['ใหม่','new'],contacted:['ติดต่อแล้ว','contacted'],job:['สร้างงานแล้ว','job'],closed:['ปิด/ไม่สนใจ','closed']};
+const LBL={house:{detached:'บ้านเดี่ยว',townhome:'ทาวน์โฮม',shophouse:'อาคารพาณิชย์',other:'อื่นๆ'},roof:{cpac:'กระเบื้องลอน/CPAC',metal:'เมทัลชีท',deck:'ดาดฟ้า',unknown:'ไม่แน่ใจ'},
+  usage:{day:'กลางวัน',night:'กลางคืน',both:'พอๆ กัน'},sys:{ongrid:'On-Grid',hybrid:'Hybrid (มีแบต)',advise:'ให้แนะนำ'},
+  contactTime:{any:'ได้ทุกช่วง',morning:'เช้า 9–12 น.',afternoon:'บ่าย 13–17 น.',evening:'เย็น 17–19 น.',weekend:'เสาร์-อาทิตย์'},
+  pay:{cash:'ชำระเอง',gsb:'สินเชื่อออมสิน',ghb:'สินเชื่อ ธอส.',baac:'สินเชื่อ ธ.ก.ส.',ibank:'สินเชื่อธนาคารอิสลามฯ',advise:'ยังไม่แน่ใจ'},
+  reg:{no:'ยังไม่ลงทะเบียน',yes:'ลงทะเบียนแล้ว',help:'ให้ทีมช่วยแนะนำ'},kind:{bill:'บิลค่าไฟ',roof:'หลังคา',meter:'มิเตอร์/ตู้ไฟ'}};
+const lbl=(g,v)=>(LBL[g]&&LBL[g][v])||v||'–';
+const newLeads=()=>can('leads.view')?(S.leads||[]).filter(l=>(l.status||'new')==='new').length:0;
+const progTag=l=>{const p=PROG[l.program]||PROG.unsure;return `<span class="ptag p-${p[1]}">${esc(p[0])}</span>`};
+const lstTag=l=>{const t=LST[l.status]||LST.new;return `<span class="lst l-${t[1]}">${esc(t[0])}</span>`};
+function regLink(){const cu=(window.SOLARTOUCH_CONFIG||{}).registerUrl;if(cu)return cu;if(window.SOLARTOUCH_ARTIFACT||!/^https?:$/.test(location.protocol))return'';const u=new URL('register.html',location.href);u.search='';u.hash='';return u.href}
+function leadsHTML(){
+  const link=regLink(),all=S.leads||[],f=S.leadF||'',q=(S.q||'').trim().toLowerCase();
+  let rows=f?all.filter(l=>(l.status||'new')===f):all.filter(l=>l.status!=='closed');
+  if(q)rows=rows.filter(l=>[l.ref,l.name,l.phone,l.prov,l.email,l.line].some(x=>String(x||'').toLowerCase().includes(q)));
+  const cnt=k=>all.filter(l=>(l.status||'new')===k).length;
+  const byProg=k=>all.filter(l=>l.program===k&&l.status!=='closed').length;
+  return `<section class="panel leadlink"><h2>ลิงก์ให้ลูกค้ากรอกข้อมูล</h2>
+    ${link?`<div class="linkrow"><input class="in num" readonly value="${esc(link)}" aria-label="ลิงก์หน้าลงทะเบียน" onfocus="this.select()"><button class="btn sm pri" data-copylink="${esc(link)}">คัดลอกลิงก์</button><a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">เปิดหน้า</a></div>
+    <p class="note" style="margin:0">ส่งลิงก์นี้ทาง LINE / Facebook หรือทำเป็น QR Code ให้ลูกค้า ลูกค้ากรอกได้โดยไม่ต้องล็อกอิน ข้อมูลจะเข้ามาที่หน้านี้ทันที</p>`
+    :`<p class="note" style="margin:0">หน้าให้ลูกค้ากรอก (register.html) ใช้ได้บนเว็บ GitHub Pages ที่เชื่อม Firebase แล้วเท่านั้น</p>`}
+  </section>
+  <div class="kpis leadk"><div class="kpi"><span class="s">รอติดต่อ</span><span class="v">${cnt('new')}</span></div><div class="kpi"><span class="s">ลดหย่อนภาษี 200,000</span><span class="v">${byProg('tax')}</span></div><div class="kpi"><span class="s">โซลาร์ภาคประชาชน 75,000</span><span class="v">${byProg('people')}</span></div><div class="kpi"><span class="s">สร้างงานแล้ว</span><span class="v">${cnt('job')}</span></div></div>
+  <div class="tools"><button class="chip" data-leadf="" aria-pressed="${!f}">ที่ยังเปิดอยู่</button>${Object.entries(LST).map(([k,[t]])=>`<button class="chip" data-leadf="${k}" aria-pressed="${f===k}">${esc(t)} ${cnt(k)}</button>`).join('')}</div>
+  ${S.leadsErr?`<div class="banner"><b>ยังเปิดดูไม่ได้</b><span>ติดตั้งกฎ firestore.rules ชุดใหม่ใน Firebase Console แล้วรีเฟรชหน้า</span></div>`:''}
+  <div class="tbl-wrap"><table><thead><tr><th>เลขอ้างอิง</th><th>ลูกค้า</th><th>โครงการ</th><th>จังหวัด</th><th class="r">ค่าไฟ/เดือน</th><th>สถานะ</th><th>ส่งเมื่อ</th></tr></thead><tbody>
+  ${rows.map(l=>`<tr data-lead="${esc(l.id)}"><td class="num">${esc(l.ref||l.id)}</td><td><b>${esc(l.name)}</b><br><span class="muted num" style="font-size:12.5px">${esc(l.phone)}</span></td><td>${progTag(l)}</td><td>${esc(l.prov)}</td><td class="r num">${l.bill?'฿'+fmt(l.bill):'–'}</td><td>${lstTag(l)}</td><td class="muted">${ago(l.at)}</td></tr>`).join('')||`<tr><td colspan="7" class="muted">${all.length?'ไม่พบรายการที่ตรงกับตัวกรอง':'ยังไม่มีลูกค้าลงทะเบียน ส่งลิงก์ด้านบนให้ลูกค้าได้เลย'}</td></tr>`}
+  </tbody></table></div>`}
+let leadFileUnsub=null;
+function openLead(id){const l=(S.leads||[]).find(x=>x.id===id);if(!l)return;S.leadOpen=id;S.leadFiles=null;S.leadImg=null;
+  if(leadFileUnsub){leadFileUnsub();leadFileUnsub=null}
+  if(l.files)leadFileUnsub=BK.watchWhere('leadFiles','lead',id,docs=>{if(S.leadOpen!==id)return;S.leadFiles=docs.map(d=>({id:d.id,...d.data})).sort((a,b)=>a.id.localeCompare(b.id));drawLead()},()=>{S.leadFiles=[];drawLead()});
+  drawLead()}
+function drawLead(){const l=(S.leads||[]).find(x=>x.id===S.leadOpen);if(!l)return;
+  const kv=(k,v)=>v===''||v==null||v===false?'':`<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
+  const e=esc,loc=(l.lat!=null&&l.lng!=null)?`<a href="https://www.google.com/maps/search/?api=1&query=${+l.lat},${+l.lng}" target="_blank" rel="noopener">เปิดแผนที่</a>`:(l.loc&&/^https?:/.test(l.loc)?`<a href="${e(l.loc)}" target="_blank" rel="noopener">เปิดลิงก์</a>`:e(l.loc||''));
+  const t=l.tax,pp=l.people,job=l.jobId&&S.jobs.get(l.jobId);
+  const files=l.files?(S.leadFiles==null?`<p class="muted">กำลังโหลดรูป…</p>`:`<div class="lthumbs">${S.leadFiles.map(f=>`<button data-leadimg="${e(f.id)}" aria-label="ดูรูป ${e(lbl('kind',f.kind))}"><img src="${f.data}" alt=""><span>${e(lbl('kind',f.kind))}</span></button>`).join('')||'<span class="muted">ไม่พบรูป</span>'}</div>${S.leadImg?(()=>{const f=S.leadFiles.find(x=>x.id===S.leadImg);return f?`<img class="lbig" src="${f.data}" alt="${e(lbl('kind',f.kind))}">`:''})():''}`):'<p class="muted" style="margin:0">ลูกค้าไม่ได้แนบรูป</p>';
+  const canJob=S.canWrite&&!job;
+  modal(`${l.name} · ${l.ref||l.id}`,`<div class="leadm">
+    <div class="lhead">${progTag(l)} ${lstTag(l)} <span class="muted">ส่งเมื่อ ${l.at?e(new Date(l.at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})):'–'}</span></div>
+    <h3>ผู้ติดต่อ</h3><dl class="kv">${kv('ชื่อ',e(l.name))}${kv('โทร',`<a href="tel:${e(String(l.phone).replace(/[^\d+]/g,''))}">${e(l.phone)}</a>`)}${kv('LINE',e(l.line))}${kv('อีเมล',e(l.email))}${kv('สะดวกให้ติดต่อ',e(lbl('contactTime',l.contactTime)))}</dl>
+    <h3>บ้านและการใช้ไฟ</h3><dl class="kv">${kv('ที่อยู่',e([l.addr,l.prov,l.zip].filter(Boolean).join(' ')))}${kv('ตำแหน่ง',loc)}${kv('ลักษณะบ้าน',e(lbl('house',l.house)))}${kv('หลังคา',e(lbl('roof',l.roof)))}${kv('การไฟฟ้า',l.util==='MEA'?'กฟน.':'กฟภ.')}${kv('มิเตอร์',l.phase?e(l.phase)+' เฟส':'ไม่ทราบ')}${kv('เจ้าของมิเตอร์',e(l.meterOwner))}${kv('หมายเลขผู้ใช้ไฟ (CA)',e(l.ca))}${kv('ค่าไฟเฉลี่ย',l.bill?'฿'+fmt(l.bill)+' / เดือน':'')}${kv('ใช้ไฟมากช่วง',e(lbl('usage',l.usage)))}${kv('ระบบที่สนใจ',e(lbl('sys',l.sys)))}</dl>
+    ${t?`<h3>ข้อมูลใบกำกับภาษี (ลดหย่อน 200,000)</h3><dl class="kv">${kv('ชื่อในใบกำกับภาษี',e(t.name||l.name))}${kv('เลขผู้เสียภาษี',t.id?e(t.id):'<span class="muted">ยังไม่แจ้ง</span>')}${kv('ที่อยู่ใบกำกับภาษี',t.addrSame?'เหมือนที่อยู่ติดตั้ง':e(t.addr))}${kv('อีเมลรับ e-Tax Invoice',e(l.email))}</dl>`:''}
+    ${l.rec?`<h3>แพ็กเกจที่ระบบแนะนำ${l.rec.need?` (ค่าไฟ ÷ 500 = ${fmt1(l.rec.need)} kWp)`:''}</h3><dl class="kv">${[['1',l.rec.o1],['2',l.rec.o2],['3',l.rec.o3]].filter(([,o])=>o).map(([k,o])=>kv(`ตัวเลือกที่ ${k}${l.rec.pick===k?' ✓ ลูกค้าสนใจ':''}`,esc(`${fmt1(o.kwp)} kWp (${o.panels} แผง) · ${o.brand||'GoodWe'} ${o.type==='ongrid'?'On-Grid':'Hybrid'} ${o.inv} kW ${o.model||''} · ${o.batt?'แบต '+o.batt+' kWh':'ไม่มีแบต'}${o.price?' · ฿'+fmt(o.price):''}`))).join('')}</dl>`:''}
+    ${pp?`<h3>โครงการโซลาร์ภาคประชาชน (75,000)</h3><dl class="kv">${kv('ลงทะเบียนกับการไฟฟ้า',e(lbl('reg',pp.registered)))}${kv('เลขที่ลงทะเบียน',e(pp.regNo))}${kv('ขนาดที่สนใจ',pp.size?e(pp.size)+' kWp':'ให้แนะนำ')}${kv('ชำระส่วนต่าง',e(lbl('pay',pp.pay)))}${kv('ขายไฟคืน',pp.sell==='no'?'ไม่ต้องการ':'ต้องการ')}${kv('คุณสมบัติที่ยืนยัน',[pp.thai&&'สัญชาติไทย',pp.owner&&'เจ้าของมิเตอร์/บ้านอยู่อาศัย',pp.noTax&&'ไม่ใช้สิทธิ์ลดหย่อนภาษี'].filter(Boolean).join(' · ')||'<span class="warn-t">ยังไม่ได้ยืนยัน</span>')}</dl>`:''}
+    ${l.note?`<h3>ข้อมูลเพิ่มเติม</h3><p style="margin:0;white-space:pre-wrap">${e(l.note)}</p>`:''}
+    ${l.files?`<h3>รูปที่แนบ</h3>${files}`:''}
+    <div class="acts lacts">
+      ${job?`<button class="btn pri" data-open="${e(l.jobId)}">เปิดงาน ${e(job.code)}</button>`:`<button class="btn pri" data-leadjob="${e(l.id)}" ${canJob?'':'disabled'}>สร้างงานติดตั้งจากข้อมูลนี้</button>`}
+      ${(l.status||'new')==='new'?`<button class="btn" data-leadst="contacted">ติดต่อแล้ว</button>`:''}
+      ${l.status!=='closed'?`<button class="btn" data-leadst="closed">ปิด/ไม่สนใจ</button>`:`<button class="btn" data-leadst="new">เปิดใหม่</button>`}
+      ${can('jobs.delete')?`<button class="btn danger" data-leaddel="${e(l.id)}">ลบ</button>`:''}
+    </div></div>`)}
+function leadKw(l){if(l.rec){const o=l.rec.pick==='3'&&l.rec.o3?l.rec.o3:l.rec.pick==='2'?l.rec.o2:l.rec.o1;if(o&&+o.kwp)return +o.kwp}if(l.people&&+l.people.size)return +l.people.size;const units=(+l.bill||0)/4.5;const kw=Math.round(units*(l.usage==='night'?.4:l.usage==='day'?.7:.55)/120*2)/2;return Math.min(20,Math.max(3,kw||5))}
+async function leadToJob(id){const l=(S.leads||[]).find(x=>x.id===id);if(!l||!S.canWrite)return;
+  const pg=(PROG[l.program]||PROG.unsure)[0];
+  const f={name:l.name,phone:l.phone,email:l.email,prov:l.prov,addr:[l.addr,l.zip].filter(Boolean).join(' '),util:l.util==='MEA'?'MEA':'PEA',phase:l.phase==='3'?'3':'1',type:l.rec?((l.rec.pick==='3'&&l.rec.o3?l.rec.o3:l.rec.pick==='2'?l.rec.o2:l.rec.o1).type==='ongrid'?'ongrid':'hybrid'):l.sys==='hybrid'?'hybrid':'ongrid',grp:'normal',kw:leadKw(l),
+    loc:l.lat!=null&&l.lng!=null?`${l.lat}, ${l.lng}`:(l.loc||''),pm:S.me,pmName:''};
+  const note=[`ลงทะเบียนผ่านเว็บ ${l.ref||id} · โครงการ: ${pg}`,l.bill?`ค่าไฟเฉลี่ย ${fmt(l.bill)} บาท/เดือน`:'',l.line?`LINE: ${l.line}`:'',l.ca?`CA: ${l.ca}`:'',l.note||''].filter(Boolean).join('\n');
+  const jid=rid('j');const j=makeJob(f,{note,leadRef:l.ref||id,program:l.program||'unsure'});
+  await createJob(jid,j);
+  await BK.patch('leads',id,{status:'job',jobId:jid,handledBy:S.me,handledAt:Date.now()}).catch(writeErr);
+  closeModal();S.leadOpen=null;openDrawer(jid,'info');toast('สร้างงาน '+j.code+' จากข้อมูลลงทะเบียนแล้ว')}
+function leadClick(t){
+  if(t.dataset.copylink){copy(t.dataset.copylink,'คัดลอกลิงก์แล้ว');return true}
+  if(t.dataset.lead){openLead(t.dataset.lead);return true}
+  if(t.matches('[data-leadf]')){S.leadF=t.dataset.leadf;renderView();return true}
+  if(t.dataset.leadimg){S.leadImg=S.leadImg===t.dataset.leadimg?null:t.dataset.leadimg;drawLead();return true}
+  if(t.dataset.leadst&&S.leadOpen){const id=S.leadOpen;BK.patch('leads',id,{status:t.dataset.leadst,handledBy:S.me,handledAt:Date.now()}).then(()=>{const l=(S.leads||[]).find(x=>x.id===id);if(l)l.status=t.dataset.leadst;drawLead();toast('อัปเดตสถานะแล้ว')}).catch(writeErr);return true}
+  if(t.dataset.leadjob){leadToJob(t.dataset.leadjob);return true}
+  if(t.dataset.leaddel){const id=t.dataset.leaddel;arm(t,'ลบถาวร? กดอีกครั้ง',async()=>{for(const f of (S.leadFiles||[]))BK.remove('leadFiles',f.id).catch(()=>{});await BK.remove('leads',id).catch(writeErr);closeModal();S.leadOpen=null;toast('ลบข้อมูลลงทะเบียนแล้ว')});return true}
+  return false}
+function demoLeads(){const now=Date.now(),H=3600000;return[
+  {ref:'RG691219-DEMO',status:'new',src:'web',program:'people',name:'คุณวิภา ศรีสุข (ตัวอย่าง)',phone:'081-234-5678',line:'wipa.s',email:'',contactTime:'evening',addr:'99/12 หมู่บ้านสุขใจ ต.บ้านเป็ด อ.เมือง',prov:'ขอนแก่น',zip:'40000',loc:'16.4419, 102.8360',lat:16.4419,lng:102.836,house:'detached',roof:'cpac',util:'PEA',phase:'1',meterOwner:'',ca:'020012345678',bill:2800,usage:'both',sys:'advise',note:'อยากติดก่อนหน้าร้อน',tax:null,people:{registered:'no',regNo:'',size:'5',pay:'gsb',sell:'yes',thai:true,owner:true,noTax:true},files:0,consent:true,at:now-2*H},
+  {ref:'RG691218-DEMT',status:'contacted',src:'web',program:'tax',name:'คุณธนา วงศ์ใหญ่ (ตัวอย่าง)',phone:'089-555-0123',line:'',email:'thana@example.com',contactTime:'any',addr:'12 ซ.รามอินทรา 40 แขวงนวลจันทร์ เขตบึงกุ่ม',prov:'กรุงเทพมหานคร',zip:'10230',loc:'',lat:null,lng:null,house:'detached',roof:'metal',util:'MEA',phase:'3',meterOwner:'',ca:'',bill:7800,usage:'day',sys:'hybrid',note:'',tax:{name:'',id:'',addrSame:true,addr:''},people:null,files:0,consent:true,at:now-26*H}]}
+
 /* ---------- boot ---------- */
 function watchCommon(){const out=[];
   out.push(BK.watch('settings',docs=>{const a=docs.find(d=>d.id==='app'),p=docs.find(d=>d.id==='perms');S.settings=a?a.data:null;S.permsDoc=p?p.data:null;const o=docs.find(d=>d.id==='owner');if(o&&o.data.id){S.ownerId=o.data.id;S.team.add(o.data.id)}scheduleRender()},()=>{}));
   out.push(BK.watch('finance',docs=>{S.fin=new Map(docs.map(d=>[d.id,d.data]));scheduleRender()},()=>{}));
   out.push(BK.watch('bonus',docs=>{S.bonus=new Map(docs.map(d=>[d.id,d.data]));scheduleRender()},()=>{}));
+  out.push(BK.watch('leads',docs=>{S.leads=docs.map(d=>({id:d.id,...d.data})).sort((a,b)=>(b.at||0)-(a.at||0));S.leadsErr=false;if(S.leadOpen&&!$('#modal').hidden)drawLead();scheduleRender()},()=>{S.leadsErr=true;scheduleRender()}));
   if(BK.kind!=='firebase')out.push(BK.watch('roles',docs=>{S.roleMap=Object.fromEntries(docs.map(d=>[d.id,d.data.role]));docs.forEach(d=>S.team.add(d.id));scheduleRender()},()=>{}));
   return out}
 function onJobs(docs,meta){S.jobs=new Map(docs.map(d=>[d.id,normJob(d.data)]));S.loaded=true;
@@ -1308,6 +1392,7 @@ async function bootDemo(){BK=memoryBackend();S.mode='demo';S.me='demo';S.isAdmin
     if(['install','grid','done'].includes(j.stage)){const D=86400000,end=new Date(Date.now()-(j.stage==='install'?0:5)*D);const dd=j.stage==='done'?3:2;
       BK.patch('jobs',d.id,{inst:j.stage==='install'?{start:ymd(new Date(Date.now()-D))}:{start:ymd(new Date(end.getTime()-(dd-1)*D)),end:ymd(end)},crew:[{name:'สมชาย ใจดี',pos:'lead'},{name:'ประยุทธ แข็งแรง',pos:'sub'},{name:'วีระ ช่างไฟ',pos:'tech'},{name:'อาทิตย์ ขยัน',pos:'tech'},{name:'มานพ ช่วยงาน',pos:'help'},{name:'เด่น ตั้งใจ',pos:'help'}]})}
     if(j.stage==='done')BK.put('bonus',d.id,{job:d.id,paid:true,paidAt:Date.now()-86400000,paidBy:'demo',amt:bonusOf({id:d.id,...j}).amt})}
+  demoLeads().forEach(l=>BK.put('leads',l.ref,l));
   BK.put('settings','app',{crewRoster:[{name:'สมชาย ใจดี',pos:'lead'},{name:'ประยุทธ แข็งแรง',pos:'sub'},{name:'วีระ ช่างไฟ',pos:'tech'},{name:'อาทิตย์ ขยัน',pos:'tech'},{name:'มานพ ช่วยงาน',pos:'help'},{name:'เด่น ตั้งใจ',pos:'help'}]});
   showApp()}
 async function bootArtifact(){

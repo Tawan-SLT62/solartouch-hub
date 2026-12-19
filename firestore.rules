@@ -19,7 +19,7 @@ service cloud.firestore {
     function memberDoc() { return get(/databases/$(database)/documents/members/$(myEmail())).data; }
     function role() { return isAdmin() ? 'admin' : memberDoc().get('role', 'staff'); }
     function defaultPerm(r, p) {
-      return (r == 'manager' && p in ['jobs.edit.own','jobs.delete','quote.view','finance.view','finance.edit','bonus.view.all','bonus.view.own'])
+      return (r == 'manager' && p in ['jobs.edit.own','jobs.delete','quote.view','finance.view','finance.edit','bonus.view.all','bonus.view.own','leads.view'])
           || (r == 'staff' && p in ['jobs.edit.own','bonus.view.own']);
     }
     function can(p) {
@@ -77,6 +77,34 @@ service cloud.firestore {
       allow delete: if can('jobs.edit') || (can('jobs.edit.own') && ownsJob(get(/databases/$(database)/documents/jobs/$(resource.data.job)).data));
       allow create, update: if request.resource.data.data is string && request.resource.data.data.size() < 1000000
         && (can('jobs.edit') || (can('jobs.edit.own') && ownsJob(get(/databases/$(database)/documents/jobs/$(request.resource.data.job)).data)));
+    }
+
+    // ลูกค้าลงทะเบียนผ่านหน้า register.html (ไม่ต้องล็อกอิน): สร้างได้อย่างเดียว อ่าน/แก้ได้เฉพาะทีมที่มีสิทธิ์
+    function leadOk(d) {
+      return d.keys().hasOnly(['ref','status','src','program','name','phone','line','email','contactTime','addr','prov','zip','loc','lat','lng',
+          'house','roof','util','phase','meterOwner','ca','bill','usage','sys','note','tax','people','rec','files','consent','ua','ts','at'])
+        && d.status == 'new' && d.src == 'web' && d.consent == true
+        && d.program in ['tax','people','none','unsure']
+        && d.name is string && d.name.size() > 1 && d.name.size() <= 120
+        && d.phone is string && d.phone.size() >= 9 && d.phone.size() <= 20
+        && d.addr is string && d.addr.size() <= 400
+        && d.note is string && d.note.size() <= 1000
+        && d.ts == request.time;
+    }
+    function d_ref(id) { return request.resource.data.ref == id; }
+    match /leads/{leadId} {
+      allow create: if leadId.matches('RG[0-9]{6}-[A-Z0-9]{4}') && d_ref(leadId) && leadOk(request.resource.data);
+      allow read, update: if can('leads.view');
+      allow delete: if can('leads.view') && can('jobs.delete');
+    }
+    match /leadFiles/{fileId} {
+      allow create: if request.resource.data.keys().hasOnly(['lead','kind','data','w','h','at'])
+        && request.resource.data.kind in ['bill','roof','meter']
+        && request.resource.data.data is string && request.resource.data.data.size() < 900000
+        && fileId.matches(request.resource.data.lead + '_[1-6]')
+        && exists(/databases/$(database)/documents/leads/$(request.resource.data.lead))
+        && get(/databases/$(database)/documents/leads/$(request.resource.data.lead)).data.ts > request.time - duration.value(30, 'm');
+      allow read, delete: if can('leads.view');
     }
 
     // โปรไฟล์ (ชื่อ/รูป) ใช้แสดงผล: แก้ไขได้เฉพาะของตัวเอง
