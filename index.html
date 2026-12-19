@@ -3,631 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ลงทะเบียนติดตั้งโซลาร์ · SOLAR TOUCH</title>
-<link rel="canonical" href="https://www.solartouchst.co.th/">
-<meta name="description" content="กรอกข้อมูลเพื่อติดตั้งโซลาร์บ้าน และเลือกโครงการลดหย่อนภาษี 200,000 บาท หรือโครงการโซลาร์ภาคประชาชน รัฐช่วยสูงสุด 75,000 บาท">
-<meta name="theme-color" content="#FFFFFF">
+<title>SOLARTOUCH Project Hub</title>
+<meta name="description" content="ระบบบริหารงานติดตั้งโซลาร์บ้าน ตั้งแต่ใบเสนอราคาจนถึงการขออนุญาตขนานไฟ">
+<meta name="theme-color" content="#0A2350">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
-<style>
-:root{
-  --bg:#F2F5FB;--surface:#fff;--surface-2:#EBF0F9;--line:#D9E1EF;
-  --ink:#0D1A33;--ink-2:#46546F;--ink-3:#6B7896;
-  --navy:#0A2350;--blue:#1E4FD6;--blue-soft:#E2EAFF;
-  --orange:#F0661A;--orange-soft:#FFE9DA;--sun:#FFB01F;
-  --good:#11905A;--good-soft:#DCF4E8;--warn:#9A5C00;--warn-soft:#FFF0D2;--bad:#C42F2A;--bad-soft:#FCE2E1;
-  --shadow:0 1px 2px rgba(10,35,80,.06),0 6px 20px rgba(10,35,80,.07);
-  --f-display:"Bai Jamjuree","IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;
-  --f-body:"IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",system-ui,sans-serif;
-  --r:14px;color-scheme:light;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#060D1B;--surface:#0E192D;--surface-2:#14213A;--line:#22324F;
-  --ink:#E6ECF9;--ink-2:#A7B4D2;--ink-3:#8190B3;
-  --navy:#9FB8F5;--blue:#7AA2FF;--blue-soft:#13285A;
-  --orange:#FF8438;--orange-soft:#3A200E;--sun:#FFC04D;
-  --good:#3ACB89;--good-soft:#0E2E21;--warn:#F2B24A;--warn-soft:#33250B;--bad:#FF6C66;--bad-soft:#3A1516;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#060D1B;--surface:#0E192D;--surface-2:#14213A;--line:#22324F;
-  --ink:#E6ECF9;--ink-2:#A7B4D2;--ink-3:#8190B3;
-  --navy:#9FB8F5;--blue:#7AA2FF;--blue-soft:#13285A;
-  --orange:#FF8438;--orange-soft:#3A200E;--sun:#FFC04D;
-  --good:#3ACB89;--good-soft:#0E2E21;--warn:#F2B24A;--warn-soft:#33250B;--bad:#FF6C66;--bad-soft:#3A1516;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
-button,input,select,textarea{font:inherit;color:inherit}
-img{max-width:100%}
-a{color:var(--blue)}
-
-/* hero */
-.hero{background:#0A2350;color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 64px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-90px;top:-110px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,176,31,.55),rgba(240,102,26,.15) 55%,transparent 70%);pointer-events:none}
-.hero .hin{max-width:760px;margin:0 auto;position:relative;z-index:1}
-.logo-card{display:inline-block;background:#fff;border-radius:10px;padding:6px 10px}
-.logo-card img{display:block;height:34px;width:auto}
-.hero h1{font:700 clamp(26px,6vw,38px)/1.2 var(--f-display);margin:22px 0 8px;letter-spacing:-.01em}
-.hero p{margin:0;color:#C9D6F2;max-width:560px}
-.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;padding:0;list-style:none}
-.steps li{font-size:14px;color:#DCE5F8;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 12px}
-.steps b{color:var(--sun);font-family:var(--f-display);margin-right:4px}
-
-main{max-width:760px;margin:-40px auto 0;padding:0 16px calc(40px + env(safe-area-inset-bottom,0px));position:relative;z-index:2}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px 20px;margin-bottom:16px}
-.card h2{font:700 21px/1.3 var(--f-display);margin:0 0 4px;display:flex;gap:10px;align-items:center;color:var(--ink)}
-.card h2 .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:15px}
-.card .sub{margin:0 0 16px;color:var(--ink-2);font-size:15px}
-
-/* program cards */
-.progs{display:grid;gap:12px}
-@media(min-width:640px){.progs{grid-template-columns:1fr 1fr}}
-.prog{position:relative;display:block;cursor:pointer}
-.prog input{position:absolute;opacity:0;pointer-events:none}
-.prog .box{height:100%;border:2px solid var(--line);border-radius:14px;padding:16px 44px 14px 16px;background:var(--surface);transition:border-color .15s,box-shadow .15s,background .15s}
-.prog:hover .box{border-color:color-mix(in srgb,var(--orange) 45%,var(--line))}
-.prog input:checked+.box{border-color:var(--orange);background:var(--orange-soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--orange) 20%,transparent)}
-.prog input:focus-visible+.box{outline:3px solid var(--blue);outline-offset:2px}
-.prog .tag{font-size:13px;font-weight:600;color:var(--ink-2);text-transform:none}
-.prog .amt{font:700 30px/1.15 var(--f-display);color:var(--orange);margin:6px 0 2px;letter-spacing:-.01em}
-.prog .amt small{font-size:16px;color:var(--ink-2);font-weight:600;margin-left:4px}
-.prog .tt{font-weight:700;font-size:17px;margin:0 0 8px}
-.prog ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:14.5px}
-.prog ul li{margin:2px 0}
-.prog .chk{position:absolute;right:14px;top:14px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center}
-.prog input:checked~.chk{background:var(--orange);border-color:var(--orange)}
-.prog input:checked~.chk::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
-.prog.unsure .box{display:flex;align-items:center;gap:10px;padding:12px 48px 12px 16px}
-.prog.unsure{grid-column:1/-1}
-.prog.unsure .chk{top:50%;transform:translateY(-50%)}
-.callout{border-radius:12px;padding:12px 14px;font-size:14.5px;margin-top:14px;display:flex;gap:10px}
-.callout svg{flex:none;width:20px;height:20px;margin-top:2px}
-.callout.warn{background:var(--warn-soft);color:var(--ink)}
-.callout.warn svg{color:var(--warn)}
-.callout.info{background:var(--blue-soft);color:var(--ink)}
-.callout.info svg{color:var(--blue)}
-
-/* fields */
-.grid{display:grid;gap:14px 14px;grid-template-columns:1fr}
-@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}.full{grid-column:1/-1}}
-.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
-.fld>label,.fld>.lb{font-weight:600;font-size:15px}
-.req{color:var(--bad);margin-left:2px}
-.opt{color:var(--ink-3);font-weight:400;font-size:13.5px;margin-left:4px}
-.in{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 12px;font-size:16px}
-textarea.in{min-height:84px;resize:vertical}
-.in:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
-.in[aria-invalid="true"]{border-color:var(--bad)}
-.hint{font-size:13.5px;color:var(--ink-3)}
-.err{font-size:13.5px;color:var(--bad);font-weight:600}
-.seg{display:flex;flex-wrap:wrap;gap:8px}
-.seg label{position:relative}
-.seg input{position:absolute;opacity:0;pointer-events:none}
-.seg span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;font-size:15px}
-.seg input:checked+span{border-color:var(--blue);background:var(--blue-soft);color:var(--ink);font-weight:600}
-.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
-.ck{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer;line-height:1.5}
-.ck input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--orange)}
-.locrow{display:flex;gap:8px;flex-wrap:wrap}
-.locrow .in{flex:1 1 220px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer}
-.btn:hover{border-color:var(--blue)}
-.btn svg{width:18px;height:18px}
-.btn.pri{background:var(--orange);border-color:var(--orange);color:#fff;font:700 18px var(--f-display);min-height:56px;width:100%}
-.btn.pri:hover{filter:brightness(1.05)}
-.btn.pri:disabled{opacity:.6;cursor:wait}
-
-
-/* uploads */
-.up{border:1.5px dashed var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface-2)}
-.up b{font-size:15px}
-.up .hint{margin-top:-4px}
-.up input[type=file]{font-size:14px;width:100%}
-.thumbs{display:flex;gap:6px;flex-wrap:wrap}
-.thumbs span{position:relative}
-.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
-.thumbs button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--bad);color:#fff;font-size:14px;line-height:1;cursor:pointer}
-/* recommendation (tax program) */
-.rec{display:flex;flex-direction:column;gap:12px}
-.rec h3{font:700 18px var(--f-display);margin:0}
-.rec .lead{margin:0;color:var(--ink-2);font-size:15px}
-.rec .lead b{color:var(--ink)}
-.recs{display:grid;gap:12px;grid-template-columns:1fr}
-.recs>:nth-child(3){grid-column:1/-1}
-@media(min-width:640px){.recs{grid-template-columns:1fr 1fr}}
-.ro{position:relative;display:block;cursor:pointer}
-.ro input{position:absolute;opacity:0;pointer-events:none}
-.ro .box{height:100%;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:14px 44px 14px 14px;display:flex;flex-direction:column;gap:6px}
-.ro input:checked+.box{border-color:var(--orange);box-shadow:0 0 0 3px color-mix(in srgb,var(--orange) 20%,transparent)}
-.ro input:focus-visible+.box{outline:3px solid var(--blue);outline-offset:2px}
-.ro .chk{position:absolute;right:12px;top:12px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center}
-.ro input:checked~.chk{background:var(--orange);border-color:var(--orange)}
-.ro input:checked~.chk::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
-.ro .k{font-size:13px;font-weight:600;color:var(--ink-2);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.ro .badge{background:var(--orange);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
-.ro .sz{font:700 24px/1.2 var(--f-display);color:var(--ink)}
-.ro .sz small{display:block;font-size:15px;color:var(--ink-2);font-weight:600;margin-top:2px}
-.ro .eq{font-size:15px;font-weight:600}
-.ro ul{margin:2px 0 0;padding-left:18px;color:var(--ink-2);font-size:14.5px}
-.ro .price{font:700 20px var(--f-display);color:var(--orange)}
-.ro .price small{font:600 13px var(--f-body);color:var(--ink-2)}
-.ro .plabel{font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:-6px}
-.ro .price.big{font-size:30px;line-height:1.15}
-.ro .net{font-size:14.5px;color:var(--ink)}
-.ro .net b{color:var(--good)}
-.ro .warn-li{color:var(--bad)}
-.ro .save{color:var(--good);font-weight:700;font-size:15px}
-.rec .fine{font-size:13px;color:var(--ink-3);margin:0}
-/* quotation */
-.qbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.qbtn{background:var(--navy);border-color:var(--navy);color:#fff;width:100%;min-height:52px}
-:root[data-theme="dark"] .qbtn{color:#0A2350}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .qbtn{color:#0A2350}}
-.qdoc{width:794px;background:#fff;color:#111;font:13px/1.45 "IBM Plex Sans Thai",sans-serif;padding:30px 40px;box-sizing:border-box}
-.qdoc .qh{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #F0661A;padding-bottom:12px}
-.qdoc .qh img{height:52px;width:auto}
-.qdoc .qco{text-align:right;font-size:12px;color:#333}
-.qdoc .qco b{font-size:14px;color:#0A2350}
-.qdoc .qt{display:flex;justify-content:space-between;align-items:flex-end;margin:16px 0 10px}
-.qdoc h1{font:700 22px "Bai Jamjuree",sans-serif;color:#0A2350;margin:0}
-.qdoc h1 span{font-size:14px;color:#666;font-weight:600;margin-left:6px}
-.qdoc .qmeta{display:flex;gap:18px;font-size:12px}
-.qdoc .qmeta span,.qdoc .qcus span{display:block;color:#666;font-size:11px}
-.qdoc .qcus .qfull{grid-column:1/-1}
-.qdoc .qcus{display:grid;grid-template-columns:1.2fr 1fr 1.6fr;gap:10px;background:#F2F5FB;border-radius:8px;padding:10px 12px;margin-bottom:12px}
-.qdoc .qtb{width:100%;border-collapse:collapse;font-size:12px}
-.qdoc .qtb th{background:#000;color:#fff;font-weight:600;padding:7px 6px;text-align:center}
-.qdoc .qtb td{padding:4px 6px;border-bottom:1px solid #e3e3e3;vertical-align:top}
-.qdoc .qtb tbody tr:nth-child(even) td{background:#f6f6f6}
-.qdoc .qtb td:first-child,.qdoc .qtb td:nth-child(3){text-align:center;white-space:nowrap}
-.qdoc .qtb .qmain td{font-weight:700}
-.qdoc .qtb .r{text-align:right;white-space:nowrap}
-.qdoc .qtb tfoot td{border:0;padding:4px 6px}
-.qdoc .qtb tfoot td.r{text-align:right}
-.qdoc .qtb .qsum td{font-weight:700;font-size:14px;color:#fff;background:#0A2350}
-.qdoc .qterms{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px;font-size:12px}
-.qdoc h3{font:700 13px "Bai Jamjuree",sans-serif;color:#0A2350;margin:0 0 4px}
-.qdoc ol{margin:0 0 10px;padding-left:18px}
-.qdoc p{margin:0 0 10px}
-.qdoc .qnote{font-size:11px;color:#666;border-top:1px solid #e3e3e3;padding-top:8px}
-.qdoc .qsign{display:grid;grid-template-columns:1fr 1fr;gap:40px;text-align:center;margin-top:14px;font-size:12px}
-.qview{position:fixed;inset:0;background:rgba(6,13,27,.6);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
-.qpanel{background:var(--surface);border-radius:14px;max-width:860px;width:100%;overflow:hidden}
-.qvh{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.qvh .hint{flex:1}
-.qscroll{overflow:auto;background:#ccc;padding:12px}
-.prog-only{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
-.summary-err{background:var(--bad-soft);color:var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px}
-.summary-err b{color:var(--bad)}
-.foot{color:var(--ink-3);font-size:13.5px;text-align:center;margin-top:18px}
-
-/* done */
-.done{text-align:center;padding:34px 20px}
-.done .ok{width:72px;height:72px;border-radius:50%;background:var(--good-soft);color:var(--good);display:grid;place-items:center;margin:0 auto 14px}
-.done .ok svg{width:38px;height:38px}
-.done h2{justify-content:center;font-size:25px}
-.ref{display:inline-block;font:700 24px var(--f-display);letter-spacing:.06em;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin:10px 0 14px}
-.next{text-align:left;max-width:520px;margin:16px auto 0;padding-left:20px;color:var(--ink-2)}
-.next li{margin:6px 0}
-
-/* ===== Minimal theme ===== */
-:root{--bg:#FFFFFF;--surface:#FFFFFF;--surface-2:#F7F7F5;--line:#EAEAE6;--ink:#141414;--ink-2:#5A5A58;--ink-3:#8E8E8A;--navy:#141414;--blue:#3A4A63;--blue-soft:#F1F3F6;--orange-soft:#FBF4EF;--shadow:none;--r:8px}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0C0C0C;--surface:#121212;--surface-2:#181818;--line:#262626;--ink:#EDEDEA;--ink-2:#A8A8A4;--ink-3:#8A8A82;--navy:#EDEDEA;--blue:#9DB0D0;--blue-soft:#1A1F28;--orange-soft:#241A12;--shadow:none}}
-:root[data-theme="dark"]{--bg:#0C0C0C;--surface:#121212;--surface-2:#181818;--line:#262626;--ink:#EDEDEA;--ink-2:#A8A8A4;--ink-3:#8A8A82;--navy:#EDEDEA;--blue:#9DB0D0;--blue-soft:#1A1F28;--orange-soft:#241A12;--shadow:none}
-.hero{background:var(--bg);color:var(--ink);padding-bottom:28px;border-bottom:1px solid var(--line)}
-.hero::after{display:none}
-.hero p{color:var(--ink-2)}
-.hero h1{font-weight:600}
-.logo-card{background:none;padding:0;border-radius:0}
-.steps li{background:none;border:0;color:var(--ink-3);padding:0 4px 0 0;font-size:13.5px}
-.steps li+li::before{content:"/";margin-right:8px;color:var(--line)}
-.steps b{color:var(--orange);font-weight:600}
-main{margin-top:24px}
-.card{box-shadow:none;border-radius:8px;padding:22px 18px}
-.card h2{font-weight:600;font-size:19px}
-.card h2 .n{background:none;border:1px solid var(--line);color:var(--ink-3);width:26px;height:26px;font-size:13px;font-weight:500}
-.prog .box{border-width:1px;border-radius:8px;transition:border-color .15s}
-.prog:hover .box{border-color:var(--ink-3)}
-.prog input:checked+.box{border-color:var(--ink);background:var(--bg);box-shadow:none}
-.prog .amt{color:var(--ink);font-weight:600}
-.prog input:checked~.chk,.prog input:checked~.chk{background:var(--ink);border-color:var(--ink)}
-.prog input:checked~.chk::after{border-color:var(--bg)}
-.callout{border:1px solid var(--line);background:var(--surface-2);border-radius:8px}
-.in{border-width:1px;border-radius:8px;min-height:46px}
-.in:focus{border-color:var(--ink);box-shadow:none}
-.seg span{border-width:1px;border-radius:8px}
-.seg input:checked+span{border-color:var(--ink);background:var(--bg)}
-.btn{border-width:1px;border-radius:8px}.btn:hover{border-color:var(--ink)}
-.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600;font-size:16px;min-height:52px}
-.ro .box{border-width:1px;border-radius:8px}
-.ro input:checked+.box{border-color:var(--ink);box-shadow:none}
-.ro input:checked~.chk{background:var(--ink);border-color:var(--ink)}
-.up{border-radius:8px}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .logo-card{background:#fff;padding:6px 10px;border-radius:8px}}
-:root[data-theme="dark"] .logo-card{background:#fff;padding:6px 10px;border-radius:8px}
-
-/* hero image + program images */
-.hero .hin{display:grid;gap:18px;align-items:center}
-.hero .hin .logo-card{grid-column:1/-1;justify-self:start}
-.hero .htxt h1{margin:0 0 8px}
-.hero-img{width:100%;max-width:400px;height:auto;justify-self:center}
-@media(min-width:720px){.hero .hin{grid-template-columns:1fr 1fr}}
-.pimg{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:var(--surface-2);border-radius:6px;margin:0 0 12px}
-.prog .box{padding:12px 12px 14px}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="vendor/leaflet.css?v=5">
+<link rel="stylesheet" href="styles.css?v=27">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head>
 <body>
-<header class="hero"><div class="hin"><span class="logo-card"><img src="logo.png" alt="SOLAR TOUCH" width="372" height="107"></span><div class="htxt"><h1>ติดโซลาร์บ้าน</h1><p>กรอกข้อมูลไม่เกิน 5 นาที ทีมงานจะติดต่อกลับ</p></div><img class="hero-img" src="images/hero.svg" alt="" width="480" height="300"><ol class="steps" hidden><li><b>1</b>เลือกโครงการ</li><li><b>2</b>ข้อมูลติดต่อ</li><li><b>3</b>บ้านและการใช้ไฟ</li><li id="st-rec" hidden><b>4</b>ขนาดที่แนะนำ</li><li><b id="st-confirm">4</b>ยืนยันส่งข้อมูล</li></ol></div></header>
+<!--SHELL-->
 
-<main>
-<form id="f" novalidate>
-  <div id="errs" class="summary-err" role="alert" tabindex="-1" hidden></div>
-
-  <!-- 1 program -->
-  <section class="card" aria-labelledby="h1">
-    <h2 id="h1"><span class="n">1</span>โครงการที่ต้องการเข้าร่วม</h2>
-    <p class="sub">เลือก 1 โครงการ</p>
-    <div class="progs" role="radiogroup" aria-label="โครงการ">
-      <label class="prog"><input type="radio" name="program" value="tax" required><div class="box">
-        <img class="pimg" src="images/tax.svg" alt="" loading="lazy" width="360" height="240"><span class="tag">มาตรการภาษี ปี 2569–2571</span>
-        <div class="amt">200,000<small>บาท</small></div>
-        <p class="tt">ลดหย่อนภาษีเงินได้บุคคลธรรมดา</p>
-        <ul><li>ตามจ่ายจริง สูงสุด 200,000 บาท</li><li>ใช้ e-Tax Invoice</li></ul>
-      </div><span class="chk" aria-hidden="true"></span></label>
-      <label class="prog"><input type="radio" name="program" value="people"><div class="box">
-        <img class="pimg" src="images/people.svg" alt="" loading="lazy" width="360" height="240"><span class="tag">โครงการโซลาร์ภาคประชาชน</span>
-        <div class="amt">75,000<small>บาท</small></div>
-        <p class="tt">รัฐช่วยค่าติดตั้งตามจ่ายจริง</p>
-        <ul><li>รัฐช่วยสูงสุด 75,000 บาทต่อหลัง</li><li>บ้านอยู่อาศัย 3–10 kWp</li></ul>
-      </div><span class="chk" aria-hidden="true"></span></label>
-      <label class="prog unsure"><input type="radio" name="program" value="none"><div class="box">
-        <span><b>ไม่เข้าร่วมโครงการใดๆ</b> <span style="color:var(--ink-2)">ติดตั้งโซลาร์แบบปกติ</span></span>
-      </div><span class="chk" aria-hidden="true"></span></label>
-      <label class="prog unsure"><input type="radio" name="program" value="unsure"><div class="box">
-        <span><b>ยังไม่แน่ใจ</b> <span style="color:var(--ink-2)">ให้ทีมงานช่วยเลือก</span></span>
-      </div><span class="chk" aria-hidden="true"></span></label>
-    </div>
-    <div class="err" id="e-program" hidden>กรุณาเลือกโครงการ</div>
-    <div class="callout info" id="note-tax" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>ฐานภาษี 20% ลดหย่อนเต็ม ประหยัดภาษีประมาณ 40,000 บาท ใช้สิทธิ์ได้ 1 ครั้ง</span></div>
-    <div class="callout info" id="note-people" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>ใช้ร่วมกับสิทธิ์ลดหย่อนภาษีไม่ได้ ทีมงานจะตรวจเงื่อนไขล่าสุดให้</span></div>
-  </section>
-
-  <!-- 2 contact -->
-  <section class="card" aria-labelledby="h2">
-    <h2 id="h2"><span class="n">2</span>ข้อมูลผู้ติดต่อ</h2>
-    <p class="sub">ไว้ติดต่อกลับ</p>
-    <div class="grid">
-      <div class="fld full"><label for="name">ชื่อ<span class="req">*</span></label><input class="in" id="name" name="name" autocomplete="given-name" required maxlength="120"><span class="err" hidden>กรุณากรอกชื่อ</span></div>
-      <div class="fld"><label for="phone">เบอร์โทรศัพท์<span class="req">*</span></label><input class="in" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="08x-xxx-xxxx"><span class="err" hidden>กรุณากรอกเบอร์โทรที่ติดต่อได้</span></div>
-      <div class="fld"><label for="line">LINE ID<span class="opt">ไม่บังคับ</span></label><input class="in" id="line" name="line" maxlength="60" autocomplete="off"></div>
-      <div class="fld"><label for="email">อีเมล<span class="opt" id="email-opt">ไม่บังคับ</span><span class="req" id="email-req" hidden>*</span></label><input class="in" id="email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="name@example.com"><span class="hint" id="email-hint" hidden>ใช้รับใบกำกับภาษีอิเล็กทรอนิกส์ (e-Tax Invoice)</span><span class="err" hidden>กรุณากรอกอีเมลให้ถูกต้อง</span></div>
-      <div class="fld"><label for="contactTime">ช่วงเวลาที่สะดวกให้ติดต่อ</label><select class="in" id="contactTime" name="contactTime"><option value="any">ได้ทุกช่วง</option><option value="morning">เช้า 9:00–12:00</option><option value="afternoon">บ่าย 13:00–17:00</option><option value="evening">เย็น 17:00–19:00</option><option value="weekend">วันเสาร์-อาทิตย์</option></select></div>
-    </div>
-  </section>
-
-  <!-- 3 house & electricity -->
-  <section class="card" aria-labelledby="h3">
-    <h2 id="h3"><span class="n">3</span>บ้านที่จะติดตั้ง และการใช้ไฟ</h2>
-    <p class="sub">ข้ามช่องที่ไม่ทราบได้</p>
-    <div class="grid">
-      <div class="fld full"><label for="loc">ตำแหน่งบ้าน<span class="req">*</span></label>
-        <div class="locrow"><input class="in" id="loc" name="loc" maxlength="400" required placeholder="วางลิงก์ Google Maps หรือกดปุ่มเมื่ออยู่ที่บ้าน"><button type="button" class="btn" id="gps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>ใช้ตำแหน่งปัจจุบัน</button></div>
-        <span class="hint" id="gps-msg">แชร์ลิงก์จาก Google Maps แล้ววางที่นี่</span><span class="err" hidden>กรุณาใส่ตำแหน่งบ้าน (ลิงก์ Google Maps หรือกดใช้ตำแหน่งปัจจุบัน)</span></div>
-      <div class="fld"><span class="lb" id="lb-roof">หลังคา</span><div class="seg" role="radiogroup" aria-labelledby="lb-roof"><label><input type="radio" name="roof" value="cpac" checked><span>กระเบื้องลอน/CPAC</span></label><label><input type="radio" name="roof" value="metal"><span>เมทัลชีท</span></label><label><input type="radio" name="roof" value="deck"><span>ดาดฟ้า</span></label><label><input type="radio" name="roof" value="unknown"><span>ไม่แน่ใจ</span></label></div></div>
-      <div class="fld"><span class="lb" id="lb-util">การไฟฟ้า<span class="req">*</span></span><div class="seg" role="radiogroup" aria-labelledby="lb-util"><label><input type="radio" name="util" value="PEA" checked><span>กฟภ. (ส่วนภูมิภาค)</span></label><label><input type="radio" name="util" value="MEA"><span>กฟน. (กทม. นนทบุรี สมุทรปราการ)</span></label></div></div>
-      <div class="fld"><span class="lb" id="lb-phase">มิเตอร์ไฟฟ้า</span><div class="seg" role="radiogroup" aria-labelledby="lb-phase"><label><input type="radio" name="phase" value="1"><span>1 เฟส</span></label><label><input type="radio" name="phase" value="3"><span>3 เฟส</span></label><label><input type="radio" name="phase" value="" checked><span>ไม่ทราบ</span></label></div></div>
-      <div class="fld"><label for="bill">ค่าไฟเฉลี่ยต่อเดือน (บาท)<span class="req">*</span></label><input class="in" id="bill" name="bill" type="number" inputmode="numeric" min="0" max="1000000" step="1" required placeholder="เช่น 3500"><span class="err" hidden>กรุณากรอกค่าไฟโดยประมาณ</span></div>
-      <div class="fld"><span class="lb" id="lb-use">ช่วงที่ใช้ไฟมากที่สุด</span><div class="seg" role="radiogroup" aria-labelledby="lb-use"><label><input type="radio" name="usage" value="day"><span>กลางวัน</span></label><label><input type="radio" name="usage" value="night"><span>กลางคืน</span></label><label><input type="radio" name="usage" value="both" checked><span>พอๆ กัน</span></label></div></div>
-      <div class="fld full"><span class="lb">บิลค่าไฟฟ้า<span class="opt">ไม่บังคับ</span></span>
-        <div class="up"><span class="hint" style="margin:0">ถ่ายรูปบิลล่าสุด (สูงสุด 2 รูป)</span><input type="file" accept="image/*" multiple data-kind="bill" aria-label="แนบรูปบิลค่าไฟฟ้า"><div class="thumbs" data-thumbs="bill"></div></div></div>
-    </div>
-
-
-    <!-- people-only -->
-    <div class="prog-only" id="sec-people" hidden>
-      <h3 style="font:700 17px var(--f-display);margin:12px 0 10px">ข้อมูลโครงการโซลาร์ภาคประชาชน</h3>
-      <div class="grid">
-        <div class="fld full"><span class="lb" id="lb-reg">ลงทะเบียนกับการไฟฟ้าแล้วหรือยัง</span><div class="seg" role="radiogroup" aria-labelledby="lb-reg"><label><input type="radio" name="pRegistered" value="no" checked><span>ยังไม่ได้ลงทะเบียน</span></label><label><input type="radio" name="pRegistered" value="yes"><span>ลงทะเบียนแล้ว</span></label><label><input type="radio" name="pRegistered" value="help"><span>อยากให้ทีมงานช่วยแนะนำ</span></label></div>
-          <span class="hint">ลงทะเบียนได้ที่ peoplesolar.pea.co.th (กฟภ.) หรือ peoplesolar.mea.or.th (กฟน.)</span></div>
-        <div class="fld" id="pRegNoW" hidden><label for="pRegNo">เลขที่ลงทะเบียน</label><input class="in" id="pRegNo" name="pRegNo" maxlength="40" autocomplete="off"></div>
-        <div class="fld"><label for="pPay">การชำระส่วนต่าง</label><select class="in" id="pPay" name="pPay"><option value="cash">ชำระเอง</option><option value="gsb">สินเชื่อธนาคารออมสิน</option><option value="ghb">สินเชื่อ ธอส.</option><option value="baac">สินเชื่อ ธ.ก.ส.</option><option value="ibank">สินเชื่อธนาคารอิสลามฯ</option><option value="advise">ยังไม่แน่ใจ</option></select></div>
-        <div class="fld"><span class="lb" id="lb-sell">ต้องการขายไฟส่วนเกินคืนการไฟฟ้า</span><div class="seg" role="radiogroup" aria-labelledby="lb-sell"><label><input type="radio" name="pSell" value="yes" checked><span>ต้องการ</span></label><label><input type="radio" name="pSell" value="no"><span>ไม่ต้องการ</span></label></div></div>
-        <div class="fld full" style="gap:10px">
-          <label class="ck"><input type="checkbox" name="pThai" id="pThai">ผู้ลงทะเบียนเป็นบุคคลธรรมดา สัญชาติไทย</label>
-          <label class="ck"><input type="checkbox" name="pOwner" id="pOwner">ผู้ลงทะเบียนเป็นชื่อเดียวกับเจ้าของมิเตอร์ และเป็นบ้านอยู่อาศัย</label>
-          <label class="ck"><input type="checkbox" name="pNoTax" id="pNoTax">รับทราบว่าจะใช้สิทธิ์ลดหย่อนภาษี 200,000 บาทร่วมด้วยไม่ได้</label>
-        </div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- 4 recommendation (tax only) -->
-  <section class="card" id="sec-rec" aria-labelledby="h4" hidden>
-    <h2 id="h4"><span class="n">4</span>ขนาดที่แนะนำ</h2>
-    <p class="sub" id="rec-sub">แพ็กเกจที่เหมาะกับค่าไฟของบ้านคุณ เลือกตัวเลือกที่สนใจได้ หรือข้ามไปก็ได้</p>
-    <div class="rec" id="recBox" aria-live="polite"></div>
-    <!-- tax-only -->
-    <div class="prog-only" id="sec-tax" hidden>
-      <h3 style="font:700 17px var(--f-display);margin:12px 0 4px">ข้อมูลสำหรับออกใบกำกับภาษี (e-Tax Invoice)</h3>
-      <p class="hint" style="margin:0 0 10px">ไม่บังคับ แจ้งภายหลังได้</p>
-      <div class="grid">
-        <div class="fld"><label for="taxName">ชื่อผู้มีสิทธิ์ลดหย่อน (ชื่อในใบกำกับภาษี)</label><input class="in" id="taxName" name="taxName" maxlength="120"><span class="hint">เว้นว่างถ้าเป็นชื่อเดียวกับผู้ติดต่อ</span></div>
-        <div class="fld"><label for="taxId">เลขประจำตัวผู้เสียภาษี 13 หลัก<span class="opt">แจ้งภายหลังได้</span></label><input class="in" id="taxId" name="taxId" inputmode="numeric" maxlength="17" autocomplete="off"><span class="err" hidden>เลข 13 หลักไม่ถูกต้อง</span></div>
-        <div class="fld full"><label for="taxAddr">ที่อยู่ในใบกำกับภาษี<span class="opt">แจ้งภายหลังได้</span></label><textarea class="in" id="taxAddr" name="taxAddr" maxlength="400"></textarea></div>
-      </div>
-    </div>
-    <div class="qbar" id="qbar" hidden><button type="button" class="btn qbtn" id="qBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span id="qLbl">ดาวน์โหลดใบเสนอราคา</span></button><span class="hint">เลือกตัวเลือกด้านบน แล้วกดดาวน์โหลดเป็นไฟล์ PDF</span></div>
-  </section>
-
-  <!-- confirm -->
-  <section class="card" aria-labelledby="h5">
-    <h2 id="h5"><span class="n" id="n-confirm">4</span>ยืนยันการส่งข้อมูล</h2>
-    <div class="grid">
-      <div class="fld full"><label for="note">ข้อมูลเพิ่มเติม<span class="opt">ไม่บังคับ</span></label><textarea class="in" id="note" name="note" maxlength="1000" placeholder="เช่น อยากติดก่อนเดือนไหน มีแอร์กี่เครื่อง มีรถ EV"></textarea></div>
-      <div class="fld full"><label class="ck"><input type="checkbox" id="consent" name="consent" required>ยินยอมให้บริษัท โซลาร์ ทัช จำกัด เก็บและใช้ข้อมูลนี้เพื่อติดต่อกลับ สำรวจหน้างาน เสนอราคา และดำเนินเรื่องขออนุญาตกับหน่วยงานที่เกี่ยวข้องตามโครงการที่เลือก<span class="req">*</span></label><span class="err" hidden>กรุณากดยินยอมเพื่อส่งข้อมูล</span></div>
-      <input type="text" name="website" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-      <div class="fld full"><button class="btn pri" type="submit" id="send">ส่งข้อมูล</button></div>
-    </div>
-  </section>
-  <p class="foot">บริษัท โซลาร์ ทัช จำกัด · โทร 098-246-3030 · www.solartouch.co.th</p>
-</form>
-
-<section class="card done" id="done" hidden aria-live="polite">
-  <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
-  <h2>ได้รับข้อมูลแล้ว ขอบคุณครับ</h2>
-  <p style="margin:6px 0 0;color:var(--ink-2)">เลขที่อ้างอิงของคุณ</p>
-  <div class="ref" id="refno">—</div>
-  <ol class="next">
-    <li>ทีมงานโทรกลับภายใน 1–2 วันทำการ</li>
-    <li id="next-prog">ทีมงานจะแนะนำโครงการที่เหมาะกับบ้านของคุณ</li>
-    <li>รับข้อเสนอระบบพร้อมจุดคืนทุน</li>
-  </ol>
-  <p class="foot">แก้ไขข้อมูล โทร 098-246-3030</p>
-</section>
-</main>
-
-<div id="qhost" aria-hidden="true" style="position:fixed;left:-10000px;top:0"></div>
-<div class="qview" id="qview" hidden><div class="qpanel"><div class="qvh"><b>ตัวอย่างใบเสนอราคา</b><span class="hint">หน้าตัวอย่างนี้ดาวน์โหลดไฟล์ไม่ได้ บนเว็บจริงจะได้เป็นไฟล์ PDF</span><button type="button" class="btn" data-qclose>ปิด</button></div><div class="qscroll"></div></div></div>
-<script src="firebase-config.js"></script>
-<script type="module">
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const form=$('#f');
-const val=n=>{const el=form.elements[n];if(!el)return'';if(el instanceof RadioNodeList)return el.value;if(el.type==='checkbox')return el.checked;return String(el.value||'').trim()};
-
-/* program-dependent parts */
-function syncProgram(){const p=val('program');
-  $('#note-tax').hidden=p!=='tax';$('#note-people').hidden=p!=='people';
-  $('#sec-tax').hidden=p!=='tax';$('#sec-people').hidden=p!=='people';
-  const needEmail=p==='tax';$('#email-req').hidden=!needEmail;$('#email-opt').hidden=needEmail;$('#email-hint').hidden=!needEmail;$('#email').required=needEmail;
-  if(p)$('#e-program').hidden=true}
-form.addEventListener('change',e=>{
-  if(e.target.name==='program')syncProgram();
-  if(e.target.name==='pRegistered')$('#pRegNoW').hidden=e.target.value!=='yes';
-  if(e.target.matches('.in')||e.target.type==='checkbox')clearErr(e.target);
-});
-form.addEventListener('input',e=>{if(e.target.matches('.in')&&e.target.getAttribute('aria-invalid'))clearErr(e.target)});
-function clearErr(el){el.removeAttribute('aria-invalid');const er=el.closest('.fld')&&el.closest('.fld').querySelector('.err');if(er)er.hidden=true}
-
-/* location */
-$('#gps').addEventListener('click',()=>{const m=$('#gps-msg');
-  if(!navigator.geolocation){m.textContent='เบราว์เซอร์นี้ไม่รองรับการระบุตำแหน่ง วางลิงก์ Google Maps แทนได้';return}
-  m.textContent='กำลังหาตำแหน่ง…';
-  navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude.toFixed(6),ln=p.coords.longitude.toFixed(6);$('#loc').value=`${la}, ${ln}`;m.textContent=`ได้ตำแหน่งแล้ว (คลาดเคลื่อนประมาณ ${Math.round(p.coords.accuracy)} ม.) ควรกดเมื่ออยู่ที่บ้านที่จะติดตั้ง`},
-    ()=>{m.textContent='ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง วางลิงก์ Google Maps แทนได้'},{enableHighAccuracy:true,timeout:15000})});
-function parseLoc(s){s=String(s||'');try{s=decodeURIComponent(s)}catch{}
-  for(const p of[/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/,/[?&](?:q|query|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/,/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{2,3}\.\d{3,})/]){const m=s.match(p);if(m){const a=+m[1],b=+m[2];if(Math.abs(a)<=90&&Math.abs(b)<=180)return{lat:+a.toFixed(6),lng:+b.toFixed(6)}}}return null}
-
-
-/* photos: shrink on the phone before upload (max 1400px, JPEG) */
-const MAXPER=2,files={bill:[]};
-function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error('ไฟล์นี้ไม่ใช่รูปภาพ'));im.onload=()=>{
-  let q=.75,max=1400,out,w,h;
-  for(let i=0;i<5;i++){const k=Math.min(1,max/Math.max(im.width,im.height));w=Math.round(im.width*k);h=Math.round(im.height*k);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);out=c.toDataURL('image/jpeg',q);if(out.length<700000)break;max=Math.round(max*.8);q=Math.max(.5,q-.08)}
-  res({data:out,w,h})};im.src=fr.result};fr.readAsDataURL(file)})}
-function drawThumbs(k){$(`[data-thumbs="${k}"]`).innerHTML=files[k].map((f,i)=>`<span><img src="${f.data}" alt="รูปที่ ${i+1}"><button type="button" data-rm="${k}|${i}" aria-label="ลบรูปที่ ${i+1}">×</button></span>`).join('')}
-$$('input[type=file]').forEach(inp=>inp.addEventListener('change',async()=>{const k=inp.dataset.kind;
-  for(const f of [...inp.files]){if(files[k].length>=MAXPER)break;try{files[k].push(await shrink(f))}catch(e){alert('แนบรูปไม่สำเร็จ: '+(e.message||e))}}
-  inp.value='';drawThumbs(k)}));
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const [k,i]=b.dataset.rm.split('|');files[k].splice(+i,1);drawThumbs(k)});
-
-/* ขนาดแนะนำ (โครงการลดหย่อนภาษี): 1 kWp ประหยัดได้ประมาณ 500 บาท/เดือน, เลือกจากแพ็กเกจของบริษัทเท่านั้น (แผง JA 645 W หรือ Jinko 650 W) */
-const SAVE_PER_KWP=500;
-const PKG=[
-  {id:'g5',   ph:'1',kwp:5.2, panels:8, brand:'GoodWe',inv:5, model:'GW5000-ES-C10',    batt:0,   price:135000},
-  {id:'h5',   ph:'1',kwp:5.2, panels:8, brand:'Huawei',inv:5, model:'SUN2000-5K-LB0',   batt:0,   price:139000},
-  {id:'g5b',  ph:'1',kwp:5.2, panels:8, brand:'GoodWe',inv:5, model:'GW5000-ES-C10',    batt:16.1,price:219000},
-  {id:'g6b',  ph:'1',kwp:7.8, panels:12,brand:'GoodWe',inv:6, model:'GW6000-ES-C10',    batt:16.1,price:229000},
-  {id:'g10b', ph:'1',kwp:9.75,panels:15,brand:'GoodWe',inv:10,model:'GW10K-ES-C10',     batt:16.1,price:289000},
-  {id:'h5t',  ph:'3',kwp:5.2, panels:8, brand:'Huawei',inv:5, model:'SUN2000-5K-MAP0',  batt:0,   price:159000},
-  {id:'g10t8',ph:'3',kwp:7.8, panels:12,brand:'GoodWe',inv:10,model:'GW10K-ET-L-G10',   batt:16.1,price:259000},
-  {id:'g10t9',ph:'3',kwp:9.75,panels:15,brand:'GoodWe',inv:10,model:'GW10K-ET-L-G10',   batt:16.1,price:289000}];
-const nf=n=>Math.round(n).toLocaleString('th-TH'),kf=n=>(+n).toLocaleString('th-TH',{maximumFractionDigits:2});
-function pickSize(list,need){const s=list.filter(p=>p.kwp>=need-1e-9).sort((a,b)=>a.kwp-b.kwp)[0];return s||list.sort((a,b)=>b.kwp-a.kwp)[0]}
-const recOn=()=>['tax','none','people'].includes(val('program'));
-const quoteOn=()=>['tax','none','people'].includes(val('program'));
-/* โครงการโซลาร์ภาคประชาชน: 2 แพ็กเกจ 3.25 kWp 1 เฟส */
-const PEOPLE=[
-  {id:'p6h',ph:'1',kwp:3.25,panels:5,brand:'GoodWe',inv:6,model:'GW6000-ES-C10',type:'hybrid',batt:0,price:115000},
-  {id:'p5o',ph:'1',kwp:3.25,panels:5,brand:'GoodWe',inv:5,model:'GW5000-DNS-G40',type:'ongrid',batt:0,price:99000}];
-const SUBSIDY=75000,ADD_BATT=75000,ADD_PANEL=5000;
-PEOPLE.forEach(o=>o.care=3);
-/* โครงการโซลาร์ภาคประชาชน ตัวเลือกที่ 3: ขนาดที่เหมาะกับค่าไฟ (ราคาโครงการ ล้างแผง/ประกันอัคคีภัย 7 ปี) */
-const PEOPLE_FIT=[
-  {id:'pg5',  ph:'1',kwp:5.2, panels:8, brand:'GoodWe',inv:5, model:'GW5000-ES-C10',  type:'hybrid',batt:0,   price:160000},
-  {id:'ph5',  ph:'1',kwp:5.2, panels:8, brand:'Huawei',inv:5, model:'SUN2000-5K-LB0', type:'hybrid',batt:0,   price:174000},
-  {id:'pg5b', ph:'1',kwp:5.2, panels:8, brand:'GoodWe',inv:5, model:'GW5000-ES-C10',  type:'hybrid',batt:16.1,price:244000},
-  {id:'pg6b', ph:'1',kwp:7.8, panels:12,brand:'GoodWe',inv:6, model:'GW6000-ES-C10',  type:'hybrid',batt:16.1,price:264000},
-  {id:'pg10b',ph:'1',kwp:9.75,panels:15,brand:'GoodWe',inv:10,model:'GW10K-ES-C10',   type:'hybrid',batt:16.1,price:314000},
-  {id:'ph5t', ph:'3',kwp:5.2, panels:8, brand:'Huawei',inv:5, model:'SUN2000-5K-MAP0',type:'hybrid',batt:0,   price:184000},
-  {id:'pg10t8',ph:'3',kwp:7.8,panels:12,brand:'GoodWe',inv:10,model:'GW10K-ET-L-G10', type:'hybrid',batt:16.1,price:284000},
-  {id:'pg10t9',ph:'3',kwp:9.75,panels:15,brand:'GoodWe',inv:10,model:'GW10K-ET-L-G10',type:'hybrid',batt:16.1,price:314000}].map(o=>({...o,care:7}));
-function peopleFit(ph,need,night){const mine=PEOPLE_FIT.filter(o=>o.ph===ph);
-  const sizes=[...new Set(mine.map(o=>o.kwp))].sort((a,b)=>a-b);
-  const pool=night?mine.filter(o=>o.batt):mine;
-  const ok=[...new Set(pool.map(o=>o.kwp))].sort((a,b)=>a-b);
-  const size=ok.find(k=>k>=need-1e-9)??ok[ok.length-1];
-  const at=pool.filter(o=>o.kwp===size);
-  return at.find(o=>!o.batt&&o.brand==='GoodWe')||at.find(o=>!o.batt)||at[0]}
-function recCalc(){const bill=+val('bill')||0;if(!recOn())return null;
-  if(val('program')==='people'){const ph=val('phase')==='3'?'3':'1',night=val('usage')==='night',need=bill/SAVE_PER_KWP;return{mode:'people',bill,need:bill?+need.toFixed(2):0,ph,phKnown:!!val('phase'),o1:PEOPLE[0],o2:PEOPLE[1],o3:bill>0?peopleFit(ph,need,night):null,night}}
-  if(bill<=0)return null;
-  const ph=val('phase')==='3'?'3':'1',need=bill/SAVE_PER_KWP,mine=PKG.filter(p=>p.ph===ph);
-  const o1=mine.filter(p=>!p.batt).find(p=>p.brand==='GoodWe')||mine.find(p=>!p.batt);
-  const alt=mine.filter(p=>!p.batt&&p!==o1);
-  const o2=pickSize(mine.filter(p=>p.batt),need);
-  return{bill,need:+need.toFixed(2),ph,phKnown:!!val('phase'),o1,alt,o2,night:val('usage')==='night'}}
-let lastRec=null;
-const pkgOut=o=>({id:o.id,kwp:o.kwp,panels:o.panels,brand:o.brand,inv:o.inv,model:o.model,type:o.type||'hybrid',batt:o.batt,price:o.price});
-function pkgCard(n,o,r,extra,badge,pick){const save=Math.min(r.bill,o.kwp*SAVE_PER_KWP);
-  return `<label class="ro"><input type="radio" name="recPick" value="${n}" ${pick===String(n)?'checked':''}><div class="box">
-      <span class="k">ตัวเลือกที่ ${n}${n===2?' · ใช้ไฟกลางคืนมาก':''} ${badge?'<span class="badge">แนะนำ</span>':''}</span>
-      <span class="sz">${kf(o.kwp)} kWp <small>แผง JA 645 W หรือ Jinko 650 W × ${o.panels} แผง</small></span>
-      <span class="eq">Inverter ${o.brand} Hybrid ${o.inv} kW (${o.model})<br>${o.batt?`แบตเตอรี่ ${kf(o.batt)} kWh`:'ไม่มีแบตเตอรี่'} · ${r.ph} เฟส</span>
-      <span class="price">${nf(o.price)} บาท <small>รวม VAT</small></span>
-      <span class="save">ประหยัดประมาณ ${nf(save)} บาท/เดือน</span>
-      <ul>${extra}</ul>
-    </div><span class="chk" aria-hidden="true"></span></label>`}
-function peopleCard(n,o,r,badge,pick,label){const save=r.bill?Math.min(r.bill,o.kwp*SAVE_PER_KWP):o.kwp*SAVE_PER_KWP;const hyb=o.type==='hybrid';
-  return `<label class="ro"><input type="radio" name="recPick" value="${n}" ${pick===String(n)?'checked':''}><div class="box">
-      <span class="k">ตัวเลือกที่ ${n} · ${label||(hyb?'Hybrid':'On-Grid')} ${badge?`<span class="badge">${badge===true?'แนะนำ':badge}</span>`:''}</span>
-      <span class="sz">${kf(o.kwp)} kWp <small>แผง JA 645 W หรือ Jinko 650 W × ${o.panels} แผง</small></span>
-      <span class="eq">Inverter ${o.brand} ${hyb?'Hybrid':'On-Grid'} ${o.inv} kW (${o.model})<br>${o.batt?`แบตเตอรี่ ${kf(o.batt)} kWh`:'ไม่มีแบตเตอรี่'} · ${o.ph} เฟส</span>
-      ${o.kwp<5?`<span class="plabel">จ่ายส่วนต่าง</span><span class="price big">${nf(Math.max(0,o.price-SUBSIDY))} บาท</span>
-      <span class="net">ราคาเต็ม ${nf(o.price)} บาท รวม VAT · หักเงินสนับสนุนจากรัฐ ${nf(SUBSIDY)} บาท (บริษัทรับเงินจากรัฐโดยตรง)</span>`
-      :`<span class="plabel">ชำระเต็มจำนวน</span><span class="price big">${nf(o.price)} บาท <small>รวม VAT</small></span>
-      <span class="net">รับเงินสนับสนุนคืนจากรัฐภายหลัง สูงสุด ${nf(SUBSIDY)} บาท · ต้นทุนสุทธิประมาณ <b>${nf(Math.max(0,o.price-SUBSIDY))} บาท</b></span>`}
-      <span class="save">ประหยัดประมาณ ${nf(save)} บาท/เดือน${r.bill?'':' (ถ้าใช้ไฟที่ผลิตได้ทั้งหมด)'}</span>
-      <ul>${o.batt?`<li>เก็บไฟกลางวันไว้ใช้ตอนกลางคืน และสำรองไฟตอนไฟดับ</li>`:hyb?`<li>เพิ่มแบตเตอรี่ 16.1 kWh ได้ในอนาคต ก้อนละ ${nf(ADD_BATT)} บาท</li><li>เพิ่มแผง 650 W ได้ แผงละ ${nf(ADD_PANEL)} บาท</li>`:`<li class="warn-li"><b>สำคัญ:</b> ระบบ On-Grid เพิ่มแบตเตอรี่ในอนาคตไม่ได้</li><li>เพิ่มแผง 650 W ได้ แผงละ ${nf(ADD_PANEL)} บาท</li>`}<li>ล้างแผงฟรี ${o.care} ปี และประกันอัคคีภัย ${o.care} ปี</li></ul>
-    </div><span class="chk" aria-hidden="true"></span></label>`}
-function drawRec(){const box=$('#recBox'),r=recCalc();lastRec=r;const tax=recOn();
-  $('#sec-rec').hidden=!tax;$('#st-rec').hidden=!tax;$('#n-confirm').textContent=$('#st-confirm').textContent=tax?'5':'4';
-  $('#qbar').hidden=!r||!quoteOn()||(r.mode==='people'&&r.ph==='3'&&!r.o3);
-  $('#rec-sub').textContent=val('program')==='people'?'แพ็กเกจสำหรับโครงการโซลาร์ภาคประชาชน เลือกตัวเลือกที่สนใจได้ หรือข้ามไปก็ได้':'แพ็กเกจที่เหมาะกับค่าไฟของบ้านคุณ เลือกตัวเลือกที่สนใจได้ หรือข้ามไปก็ได้';
-  if(!r){box.innerHTML='<p class="lead" style="margin:0">กรอกค่าไฟเฉลี่ยต่อเดือนในข้อ 3 เพื่อดูขนาดที่แนะนำ</p>';return}
-  if(r.mode==='people'){const pick=(form.elements.recPick&&form.elements.recPick.value)||'';
-    $('#qLbl').textContent='ดาวน์โหลดใบเสนอราคา · ตัวเลือก '+(pick||(r.ph==='3'?'3':r.night?'1':'2'));
-    const c3=r.o3?peopleCard(3,r.o3,r,'ขนาดเหมาะกับค่าไฟ',pick,'ขนาดที่เหมาะที่สุด'):`<div class="ro"><div class="box"><span class="k">ตัวเลือกที่ 3 · ขนาดที่เหมาะที่สุด</span><span class="lead" style="margin:0">กรอกค่าไฟเฉลี่ยต่อเดือนในข้อ 3 เพื่อดูขนาดที่เหมาะกับบ้านคุณ</span></div></div>`;
-    box.innerHTML=`<div class="recs" role="radiogroup" aria-label="ตัวเลือกที่แนะนำ">${r.ph==='1'?peopleCard(1,r.o1,r,r.night,pick)+peopleCard(2,r.o2,r,!r.night,pick):''}${c3}</div>
-  <p class="fine">${r.ph==='3'?'แพ็กเกจ 3.25 kWp มีเฉพาะมิเตอร์ 1 เฟส · ':r.phKnown?'':'คิดจากมิเตอร์ 1 เฟส ถ้าบ้านใช้ 3 เฟส เลือก "3 เฟส" ที่ช่องมิเตอร์ไฟฟ้า · '}เงินสนับสนุนจ่ายตามจริงไม่เกิน ${nf(SUBSIDY)} บาท ตามเงื่อนไขโครงการ ตัวเลขนี้เป็นการประเมินเบื้องต้น ทีมงานจะยืนยันหลังสำรวจหน้างาน</p>`;return}
-  $('#qLbl').textContent='ดาวน์โหลดใบเสนอราคา · ตัวเลือก '+(((form.elements.recPick&&form.elements.recPick.value))||(r.night?'2':'1'));
-  const pick=(form.elements.recPick&&form.elements.recPick.value)||'';
-  const x1=`<li>ติดแผงและแบตเตอรี่เพิ่มได้ภายหลัง</li>${r.alt.map(a=>`<li>หรือ ${a.brand} ${a.model} ราคา ${nf(a.price)} บาท</li>`).join('')}`;
-  const x2=`<li>เก็บไฟที่ผลิตตอนกลางวันไว้ใช้ตอนกลางคืน และสำรองไฟตอนไฟดับ</li>`;
-  box.innerHTML=`  <div class="recs" role="radiogroup" aria-label="ตัวเลือกที่แนะนำ">${pkgCard(1,r.o1,r,x1,!r.night,pick)}${pkgCard(2,r.o2,r,x2,r.night,pick)}</div>
-  <p class="fine">${r.phKnown?'':'คิดจากมิเตอร์ 1 เฟส ถ้าบ้านใช้ 3 เฟส เลือก "3 เฟส" ที่ช่องมิเตอร์ไฟฟ้า · '}ตัวเลขนี้เป็นการประเมินเบื้องต้น ขนาดจริงขึ้นกับพื้นที่หลังคา ทิศ เงา และมิเตอร์ ทีมงานจะยืนยันหลังสำรวจหน้างาน</p>`}
-form.addEventListener('input',e=>{if(e.target.name==='bill')drawRec()});
-form.addEventListener('change',e=>{if(['program','usage','phase'].includes(e.target.name))drawRec();if(e.target.name==='recPick')$('#qLbl').textContent='ดาวน์โหลดใบเสนอราคา · ตัวเลือก '+e.target.value});
-
-/* ใบเสนอราคาเบื้องต้น (ทุกโครงการ ยกเว้น "ยังไม่แน่ใจ") */
-let quoteNo='';
-const QPANEL='PV module, Jinko, 650W, N-Type, JKM650N-66QL6-BDV-F2-EN';
-const money=n=>(+n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const escH=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function chosenPkg(){const r=lastRec;if(!r)return null;const k=(form.elements.recPick&&form.elements.recPick.value)||(r.mode==='people'?(r.ph==='3'?'3':r.night?'1':'2'):(r.night?'2':'1'));const o=k==='3'?r.o3:k==='2'?r.o2:r.o1;return o?{k,o,ph:o.ph||r.ph}:null}
-function quoteHTML(){const c=chosenPkg();if(!c)return'';const o=c.o;
-  if(!quoteNo)quoteNo=refCode();
-  const pre=Math.round(o.price/1.07*100)/100,vat=Math.round((o.price-pre)*100)/100;
-  const d=new Date(),dt=d.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
-  const ppl=val('program')==='people',ong=o.type==='ongrid';
-  const sub=[[QPANEL,`${o.panels} EA`],[`Inverter, ${o.brand}, ${o.inv}K, ${ong?'On-Grid':'Hybrid'}, ${c.ph} phase, ${o.model}<br>10 Years Warranty`,'1 EA'],...(o.batt?[[`Battery, ${o.brand}, ${o.batt} kWh`,'1 set']]:[]),['KUKA DC Cable','1 set'],['Mounting Antai','1 set']];
-  const pg=val('program')==='tax'?'โครงการลดหย่อนภาษี (e-Tax Invoice)':ppl?'โครงการโซลาร์ภาคประชาชน (รัฐช่วยสูงสุด 75,000 บาท)':'ติดตั้งแบบปกติ (ไม่เข้าร่วมโครงการ)';
-  const net=Math.max(0,o.price-SUBSIDY),part=ppl&&o.kwp<5;
-  return `<div class="qdoc" id="qdoc">
-  <div class="qh"><img src="${$('.logo-card img').src}" alt="SOLAR TOUCH"><div class="qco"><b>บริษัท โซลาร์ ทัช จำกัด</b><br>SOLAR TOUCH CO.,LTD.<br>โทร 098-246-3030 · www.solartouch.co.th</div></div>
-  <div class="qt"><h1>ใบเสนอราคาเบื้องต้น <span>Quotation</span></h1><div class="qmeta"><div><span>เลขที่</span><b>${quoteNo}</b></div><div><span>วันที่</span><b>${dt}</b></div></div></div>
-  <div class="qcus"><div><span>ลูกค้า</span><b>${escH(val('name')||'—')}</b></div><div><span>โทร</span><b>${escH(val('phone')||'—')}</b></div><div><span>รูปแบบ</span><b>${pg}</b></div>${val('program')==='tax'?`<div class="qfull"><span>ข้อมูลออกใบกำกับภาษี (e-Tax Invoice)</span><b>${escH(val('taxName')||val('name')||'—')}${val('taxId')?' · เลขผู้เสียภาษี '+escH(val('taxId').replace(/\D/g,'')):''}${val('taxAddr')?'<br>'+escH(val('taxAddr')):''}${val('email')?'<br>อีเมลรับใบกำกับ: '+escH(val('email')):''}</b></div>`:''}</div>
-  <table class="qtb"><thead><tr><th>Item No.</th><th>Description</th><th>No.</th><th>Cost/set (THB)</th><th>Total Cost (THB)</th></tr></thead><tbody>
-  <tr class="qmain"><td>1</td><td>${kf(o.kwp)} kW ${c.ph}-phase solar installation system with combiner box${o.batt?` and ${o.batt} kWh battery`:''}.${ppl?`<br><span style="font-weight:400">โครงการโซลาร์ภาคประชาชน ขนาดติดตั้ง ${o.kwp<5?'3–5':'5–10'} kWp</span>`:''}</td><td>1 set</td><td class="r">${money(pre)}</td><td class="r">${money(pre)}</td></tr>
-  ${sub.map(([t,n])=>`<tr><td></td><td>${t}</td><td>${n}</td><td></td><td></td></tr>`).join('')}
-  <tr class="qmain"><td>2</td><td>Survey, Design &amp; Installation</td><td></td><td></td><td></td></tr>
-  <tr><td></td><td>- All engineering drawings (including engineering approvals)</td><td>(Included)</td><td></td><td></td></tr>
-  <tr><td></td><td>- All licenses and permits required ได้แก่<br>&nbsp;&nbsp;a) ใบอนุญาตดำเนินการก่อสร้างกับเจ้าหน้าที่ท้องถิ่น<br>&nbsp;&nbsp;b) ใบขออนุญาตเพื่อขนานไฟฟ้าจากทางการไฟฟ้า</td><td>(Included)</td><td></td><td></td></tr>
-  </tbody><tfoot><tr><td colspan="4" class="r">รวมก่อน VAT</td><td class="r">${money(pre)}</td></tr><tr><td colspan="4" class="r">VAT 7%</td><td class="r">${money(vat)}</td></tr>${part?`<tr><td colspan="4" class="r"><b>รวมทั้งสิ้น</b></td><td class="r"><b>${money(o.price)}</b></td></tr><tr><td colspan="4" class="r">หัก เงินสนับสนุนโครงการโซลาร์ภาคประชาชน (สูงสุด 75,000 บาท)</td><td class="r">-${money(o.price-net)}</td></tr><tr class="qsum"><td colspan="4" class="r">ส่วนต่างที่ลูกค้าชำระ (THB)</td><td class="r">${money(net)}</td></tr>`:`<tr class="qsum"><td colspan="4" class="r">รวมทั้งสิ้น (THB)</td><td class="r">${money(o.price)}</td></tr>${ppl?`<tr><td colspan="4" class="r">เงินสนับสนุนที่จะได้รับคืนจากภาครัฐภายหลัง (สูงสุด 75,000 บาท)</td><td class="r">${money(o.price-net)}</td></tr><tr><td colspan="4" class="r">ต้นทุนสุทธิหลังได้รับเงินสนับสนุน</td><td class="r">${money(net)}</td></tr>`:''}`}</tfoot></table>
-  <div class="qterms">
-    <div><h3>Payment Terms</h3>${part?'<ol><li>ชำระส่วนต่างก่อนเข้าติดตั้ง</li></ol>':'<ol><li>50% เมื่อตกลงว่าจ้างในการติดตั้ง พร้อมค่าอุปกรณ์การติดตั้ง</li><li>30% เมื่อนำอุปกรณ์ติดตั้งไปไว้ที่หน้างาน</li><li>20% เมื่อติดตั้งระบบโซลาร์และทดสอบระบบแล้วเสร็จ</li></ol>'}
-      <h3>Bank Account</h3><p>Account Number : 316-418066-9<br>Name of beneficiary : SOLAR TOUCH CO.,LTD.<br>Name of Bank : Siam Commercial Bank</p></div>
-    <div><h3>Warranty</h3><ol><li>โครงสร้างและอุปกรณ์ยึดจับ (Mounting) เป็นเวลา 10 ปี</li><li>Solar PV Module:<br>2.1) Defect Warranty เป็นเวลา 12 ปี<br>2.2) Performance Warranty เป็นเวลา 30 ปี</li><li>Hybrid Inverter และ Battery เป็นเวลา 10 ปี</li>${ppl?`<li>รับประกันงานระบบอื่นๆ เป็นเวลา 3 ปี</li><li>ล้างแผงฟรี ${o.care===7?'เป็นเวลา 7 ปี':'3 ครั้ง เป็นเวลา 3 ปี'}</li><li>ประกันอัคคีภัย ${o.care||3} ปี</li>`:'<li>รับประกันงานระบบอื่นๆ เป็นเวลา 2 ปี</li><li>ล้างแผงฟรี 2 ครั้ง เป็นเวลา 2 ปี</li>'}</ol></div>
+<!-- sign-in gate -->
+<div class="gate" id="gate" hidden>
+  <div class="box">
+    <span class="logo-card gate-logo"><img src="logo.png" alt="SOLAR TOUCH" width="372" height="107" style="display:block;width:100%;height:auto"></span>
+    <p id="gateMsg">ระบบบริหารงานติดตั้งโซลาร์บ้านของทีม เข้าสู่ระบบด้วยบัญชี Google ที่ผู้ดูแลอนุญาตไว้</p>
+    <button class="btn gbtn" id="gSignIn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>เข้าสู่ระบบด้วย Google</button>
+    <button class="btn ghost" id="gSignOut" hidden>ออกจากระบบ และใช้บัญชีอื่น</button>
+    <span class="who" id="gateWho"></span>
   </div>
-  <p class="qnote">${ong?'<b style="color:#C42F2A">หมายเหตุสำคัญ: ระบบ On-Grid เพิ่มแบตเตอรี่ในอนาคตไม่ได้</b><br>':''}${part?'ขนาด 3–4.99 kWp: ลูกค้าชำระเฉพาะส่วนต่าง บริษัทรับเงินสนับสนุนจากภาครัฐโดยตรง · ':ppl?'ขนาด 5–10 kWp: ลูกค้าชำระเต็มจำนวน และรับเงินสนับสนุนจากภาครัฐภายหลัง (ตามจริงไม่เกิน 75,000 บาท) · ':''}ใบเสนอราคาเบื้องต้นจากข้อมูลที่ลูกค้ากรอก ขนาดและราคาสุดท้ายจะยืนยันอีกครั้งหลังสำรวจหน้างาน</p>
-  <div class="qsign"><div>ผู้เสนอราคา<br><br>.................................................<br>บริษัท โซลาร์ ทัช จำกัด</div><div>ลูกค้าผู้อนุมัติ<br><br>.................................................<br>วันที่ ........./........./.........</div></div>
-</div>`}
-function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`)){res();return}const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('โหลดไม่สำเร็จ'));document.head.appendChild(sc)})}
-async function downloadQuote(btn){const c=chosenPkg();if(!c)return;
-  const host=$('#qhost');host.innerHTML=quoteHTML();const old=btn.innerHTML;btn.disabled=true;btn.textContent='กำลังสร้างไฟล์ PDF…';
-  try{
-    if(window.ST_PREVIEW){$('#qview').hidden=false;$('#qview .qscroll').innerHTML=quoteHTML();throw {preview:true}}
-    await Promise.all([loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
-    try{await document.fonts.ready}catch{}
-    const el=$('#qdoc');const cv=await window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true});
-    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});const W=210,H=297,ph=cv.width*H/W;
-    for(let y=0,i=0;y<cv.height;y+=ph,i++){const part=document.createElement('canvas');part.width=cv.width;part.height=Math.min(ph,cv.height-y);part.getContext('2d').drawImage(cv,0,-y);
-      if(i)pdf.addPage();pdf.addImage(part.toDataURL('image/jpeg',.92),'JPEG',0,0,W,part.height*W/cv.width)}
-    pdf.save(`SOLARTOUCH-Quotation-${quoteNo}.pdf`);
-  }catch(e){if(!e||!e.preview){console.error(e);alert('สร้างไฟล์ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')}}
-  finally{btn.disabled=false;btn.innerHTML=old;host.innerHTML=''}}
-document.addEventListener('click',e=>{if(e.target.closest('#qBtn'))downloadQuote(e.target.closest('#qBtn'));if(e.target.closest('[data-qclose]'))$('#qview').hidden=true});
+</div>
 
-/* validation */
-function thaiIdOk(s){s=s.replace(/\D/g,'');if(s.length!==13)return false;let t=0;for(let i=0;i<12;i++)t+=+s[i]*(13-i);return(11-t%11)%10===+s[12]}
-function validate(){const bad=[];
-  const mark=(id,ok)=>{const el=$('#'+id);if(ok)return;el.setAttribute('aria-invalid','true');const er=el.parentElement.querySelector('.err')||el.closest('.fld').querySelector('.err');if(er)er.hidden=false;bad.push(el)};
-  if(!val('program')){$('#e-program').hidden=false;bad.push(form.querySelector('[name=program]'))}
-  mark('name',val('name').length>=2);
-  mark('phone',val('phone').replace(/\D/g,'').length>=9);
-  const em=val('email');mark('email',em?/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em):val('program')!=='tax');
-  mark('loc',val('loc').length>=4);
-  mark('bill',val('bill')!==''&&+val('bill')>=0);
-  if(val('program')==='tax'&&val('taxId'))mark('taxId',thaiIdOk(val('taxId')));
-  mark('consent',val('consent'));
-  return bad}
+<div class="app" id="app" hidden>
+  <aside class="rail">
+    <div class="brand"><span class="logo-card"><img src="logo.png" alt="SOLAR TOUCH" width="372" height="107" style="display:block;width:100%;height:auto"></span><small>PROJECT HUB</small></div>
+    <nav class="nav">
+      <button data-view="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>ภาพรวม</button>
+      <button data-view="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>บอร์ดงานติดตั้ง</button>
+      <button data-view="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>ปฏิทินงาน</button>
+      <button data-view="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>แผนที่งาน</button>
+      <button data-view="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>รายการลูกค้า</button>
+      <button data-view="leads" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="m15 17 1.5 1.5L19 15"/></svg>ลูกค้าลงทะเบียน</button>
+      <button data-view="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></svg>สถานะการจ่ายเงิน</button>
+      <button data-view="bonus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/><path d="M10.2 9.3 11.4 10.5 14 7.8"/></svg>Job Bonus</button>
+      <button data-view="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.1 4.6 1.8 5.3 4.4"/></svg>ทีมงาน</button>
+      <button data-view="perm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>สิทธิ์การใช้งาน</button>
+    </nav>
+    <div class="rail-foot">
+      <div class="sync" id="syncR"><span class="dot"></span><span>กำลังเชื่อมต่อ…</span></div>
+      <div id="onlineR" style="color:var(--rail-ink)"></div>
+      <div class="me-row" id="meRow"></div>
+    </div>
+  </aside>
 
-/* firebase */
-const CFG=(window.SOLARTOUCH_CONFIG||{}).firebase||{};
-let fsP=null;
-function getFs(){if(fsP)return fsP;const base='https://www.gstatic.com/firebasejs/10.12.2/';
-  fsP=Promise.all([import(base+'firebase-app.js'),import(base+'firebase-firestore.js')]).then(([app,fs])=>{const a=app.initializeApp(CFG,'register');return{db:fs.getFirestore(a),fs}});return fsP}
-if(CFG.apiKey)getFs().catch(()=>{fsP=null});
+  <div class="main">
+    <header class="top">
+      <div class="mbrand"><span class="logo-card"><img src="logo.png" alt="SOLAR TOUCH" width="372" height="107" style="display:block;height:30px;width:auto"></span></div>
+      <h1 id="vtitle">ภาพรวม</h1>
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="ค้นหาชื่อ เบอร์ รหัสงาน จังหวัด" autocomplete="off"></label>
+      <div class="peers" id="peers" aria-label="ผู้ที่ออนไลน์"></div>
+      <button class="btn sm ghost teambtn" data-act="more" aria-label="เมนูเพิ่มเติม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.1 4.6 1.8 5.3 4.4"/></svg></button>
+      <button class="btn pri newbtn" id="newBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>งานใหม่</button>
+    </header>
+    <div id="previewBar" class="banner preview" hidden></div>
+    <main id="view"></main>
+  </div>
+</div>
 
-function refCode(){const d=new Date(),A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let r='';const b=crypto.getRandomValues(new Uint8Array(4));b.forEach(x=>r+=A[x%A.length]);
-  return `RG${String(d.getFullYear()+543).slice(2)}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${r}`}
+<nav class="tabbar five" id="tabbar" hidden>
+  <button data-view="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>ภาพรวม</button>
+  <button data-view="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>บอร์ด</button>
+  <button data-view="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>ปฏิทิน</button>
+  <button data-view="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>แผนที่</button>
+  <button data-view="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>รายการ</button>
+</nav>
+<button class="fab" id="fab" aria-label="งานใหม่" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>
 
-form.addEventListener('submit',async e=>{e.preventDefault();
-  const errs=$('#errs');const bad=validate();
-  if(bad.length){errs.innerHTML=`<b>ยังกรอกไม่ครบ ${bad.length} ช่อง</b> ช่องที่ต้องแก้มีกรอบสีแดง`;errs.hidden=false;bad[0].focus();bad[0].scrollIntoView({behavior:'smooth',block:'center'});return}
-  errs.hidden=true;
-  if(val('website')){showDone('—');return} // bot trap
-  const p=val('program');const loc=parseLoc(val('loc'));
-  const lead={ref:'',status:'new',src:'web',program:p,
-    name:val('name'),phone:val('phone'),line:val('line'),email:val('email'),contactTime:val('contactTime'),
-    addr:'',prov:'',zip:'',loc:val('loc'),lat:loc?loc.lat:null,lng:loc?loc.lng:null,
-    house:'',roof:val('roof'),util:val('util'),phase:val('phase'),meterOwner:'',ca:'',
-    bill:+val('bill')||0,usage:val('usage'),sys:'advise',note:val('note'),
-    tax:p==='tax'?{name:val('taxName'),id:val('taxId').replace(/\D/g,''),addrSame:false,addr:val('taxAddr')}:null,
-    people:p==='people'?{registered:val('pRegistered'),regNo:val('pRegistered')==='yes'?val('pRegNo'):'',size:'',pay:val('pPay'),sell:val('pSell'),thai:val('pThai'),owner:val('pOwner'),noTax:val('pNoTax')}:null,
-    rec:recOn()&&lastRec?{need:lastRec.need,ph:lastRec.ph,o1:pkgOut(lastRec.o1),o2:pkgOut(lastRec.o2),...(lastRec.o3?{o3:pkgOut(lastRec.o3)}:{}),pick:(form.elements.recPick&&form.elements.recPick.value)||''}:null,
-    files:files.bill.length,consent:true,ua:navigator.userAgent.slice(0,200)};
-  const btn=$('#send');btn.disabled=true;btn.textContent='กำลังส่งข้อมูล…';
-  try{
-    if(!CFG.apiKey)throw new Error('ยังไม่ได้ตั้งค่าฐานข้อมูล');
-    const {db,fs}=await getFs();
-    const id=quoteNo||refCode();lead.ref=id;lead.ts=fs.serverTimestamp();lead.at=Date.now();
-    await fs.setDoc(fs.doc(db,'leads',id),lead);
-    let n=0;const all=Object.entries(files).flatMap(([k,v])=>v.map(f=>({k,...f})));
-    for(const f of all){btn.textContent=`กำลังส่งรูป ${++n}/${all.length}…`;
-      try{await fs.setDoc(fs.doc(db,'leadFiles',`${id}_${n}`),{lead:id,kind:f.k,data:f.data,w:f.w,h:f.h,at:Date.now()})}catch(er){console.error(er)}}
-    showDone(id);
-  }catch(er){console.error(er);btn.disabled=false;btn.textContent='ส่งข้อมูล';
-    errs.innerHTML=`<b>ส่งข้อมูลไม่สำเร็จ</b> ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่ หรือโทร 098-246-3030 <span style="color:var(--ink-3)">(${String(er.code||er.message||er).replace(/[<>&]/g,'')})</span>`;errs.hidden=false;errs.focus()}
-});
-function showDone(id){form.hidden=true;$('#done').hidden=false;$('#refno').textContent=id;
-  const p=val('program');$('#next-prog').textContent=p==='tax'?'หลังติดตั้งและเชื่อมต่อการไฟฟ้าแล้ว คุณจะได้รับใบกำกับภาษีอิเล็กทรอนิกส์ (e-Tax Invoice) สำหรับใช้ลดหย่อนภาษี':p==='people'?'ทีมงานจะช่วยตรวจคุณสมบัติและแนะนำขั้นตอนลงทะเบียนโครงการโซลาร์ภาคประชาชนกับการไฟฟ้า':p==='none'?'ทีมงานจะออกแบบระบบให้เหมาะกับการใช้ไฟของบ้านคุณ':'ทีมงานจะเปรียบเทียบให้ว่าโครงการไหนคุ้มกว่าสำหรับบ้านของคุณ';
-  window.scrollTo({top:0,behavior:'smooth'})}
-syncProgram();
-</script>
+<div id="scrim" class="scrim" hidden></div>
+<section id="drawer" class="drawer" hidden aria-label="รายละเอียดงาน"></section>
+<div id="modal" class="modal" hidden></div>
+<div id="lightbox" class="lightbox" hidden></div>
+<div id="toast" hidden></div>
+
+<!--/SHELL-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="logo-data.js?v=27"></script>
+<script src="proposal.js?v=27"></script>
+<script src="proposal-assets.js?v=27"></script>
+<script src="proposal-portfolio.js?v=27"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>
